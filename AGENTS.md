@@ -10,7 +10,9 @@ Development tools such as Playwright and CI actions may stay separate. Serving t
 
 Start with [CONTEXT.md](CONTEXT.md) for the project boundaries and verification commands.
 
-When authorized to publish directly to main in a repo with a demo branch, use `npm run push:main` from the intended commit. It updates both remote branches atomically. If it fails, inspect the cause before retrying. Keep the normal PR process for reviewed changes.
+When starting a project from this template, follow [first sync](docs/decisions/demo.md#first-sync-in-a-new-project). Use **Include all branches** for the explorer. Verify automatic sync after the first ordinary push or PR merge. Leave Actions settings alone during normal setup.
+
+Follow the project's usual push or PR process. For an authorized direct publish that must update both branches together, use `npm run push:main`. It bypasses the need for a later rebase, so it cannot prove automatic sync works.
 
 | Task | Start here |
 | --- | --- |

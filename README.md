@@ -16,7 +16,7 @@ npm start
 
 Open [the app](http://127.0.0.1:4173/). The start command uses Python 3. Any static HTTP server rooted here works. No install is needed to run the app.
 
-GitHub creates independent histories when copying multiple branches. The first publish or scheduled sync checks that the original trees match outside demo/ before joining their histories. Keep GitHub Actions enabled and allow its token to update demo.
+GitHub creates independent histories when copying multiple branches. With Actions enabled and permission to update demo, the first automatic sync joins them. Leave Actions enabled. Follow the [first-sync checklist](docs/decisions/demo.md#first-sync-in-a-new-project) to verify the new repository.
 
 ## Try the explorer
 
