@@ -12,7 +12,7 @@
     import { start } from '../src/app.js';
     import { fixture, memory, source } from './fixtures.js';
 
-    const settings = window.frameElement.settings;
+    const settings = window.frameElement?.settings ?? {};
     const html = await source();
     document.body.replaceChildren(...html.body.childNodes);
     const store = memory();
@@ -23,11 +23,17 @@
       if (target) {
         target.style.outline = '4px solid #456bff';
         target.style.outlineOffset = '-4px';
+        for (const item of target.querySelectorAll('*')) {
+          if (getComputedStyle(item).position === 'fixed') {
+            item.style.outline = target.style.outline;
+            item.style.outlineOffset = target.style.outlineOffset;
+          }
+        }
         target.scrollIntoView({ block: 'center' });
       }
     }
     document.body.dataset.ready = 'true';
-    window.frameElement.dispatchEvent(new Event('ready'));
+    window.frameElement?.dispatchEvent(new Event('ready'));
   </script>
 </body>
 </html>

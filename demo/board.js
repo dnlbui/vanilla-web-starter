@@ -21,7 +21,7 @@ function frame(preview, size, title, component) {
   iframe.settings = { preview, component, empty: $('#sample').value === 'empty' };
   iframe.src = './preview.html';
   [iframe.width, iframe.height] = sizes[size];
-  if (preview) iframe.tabIndex = -1;
+  if (preview) iframe.inert = true;
   return iframe;
 }
 
@@ -59,11 +59,13 @@ function drawLines() {
     const dest = CSS.escape(to);
     const anchor = active?.querySelector(`[data-go="${dest}"],[data-open="${dest}"]`)?.getBoundingClientRect();
     const forward = b.x > a.x;
-    const sx = a.x + (anchor ? (forward ? anchor.right : anchor.left) : forward ? w : 0);
+    const right = b.x >= a.x;
+    const sx = a.x + (anchor ? (right ? anchor.right : anchor.left) : right ? w : 0);
     const sy = a.y + (anchor ? anchor.top + anchor.height / 2 : h / 2);
     const tx = b.x + (forward ? -10 : w + 10);
     const ty = b.y + h * (forward ? .48 : .72);
-    const bend = (forward ? a.x + w : b.x + w) + (forward ? 100 : 155);
+    const lane = graph.edges.filter(edge => edge.from === from).findIndex(edge => edge.to === to);
+    const bend = (forward ? a.x : b.x) + w + (forward ? 54 + lane * 37 : 183);
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     line.setAttribute('d', `M${sx} ${sy} H${bend} V${ty} H${tx}`);
     line.setAttribute('stroke-width', weight);
@@ -74,7 +76,11 @@ function drawLines() {
     dot.setAttribute('r', weight * 2);
     dot.setAttribute('fill', 'white');
     dot.setAttribute('stroke-width', weight);
-    group.append(line, dot);
+    for (const shape of [line, dot]) {
+      shape.dataset.from = from;
+      shape.dataset.to = to;
+      group.append(shape);
+    }
   }
 }
 
@@ -94,6 +100,7 @@ function diagram() {
     button.className = 'node';
     button.dataset.id = id;
     const label = document.createElement('span');
+    if (device === 'desktop') label.style.fontSize = '38px';
     label.textContent = node.title;
     const type = document.createElement('small');
     type.textContent = node.kind;
@@ -106,6 +113,14 @@ function diagram() {
     button.style.top = top + 'px';
     button.append(label, preview);
     button.onclick = () => switchTab('compare', id);
+    button.onpointerenter = () => {
+      for (const shape of document.querySelectorAll('#lines g > *')) {
+        shape.style.opacity = [shape.dataset.from, shape.dataset.to].includes(id) ? 1 : .1;
+      }
+    };
+    button.onpointerleave = () => {
+      for (const shape of document.querySelectorAll('#lines g > *')) shape.style.opacity = 1;
+    };
     world.append(button);
     cards.set(id, { frame: preview, x: left, y: top + preview.offsetTop });
   }));
