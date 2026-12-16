@@ -1,0 +1,48 @@
+* { box-sizing: border-box }
+:root { font: 14px/1.4 system-ui,sans-serif; color: #222b3c; --line: #dfe3eb; --blue: #344fc2 }
+body { display: grid; grid-template-rows: auto auto 1fr; height: 100dvh; margin: 0 }
+header, nav, h1, #options, #devices, #zoom, label, .node span, .pane-head { display: flex; align-items: center; gap: 6px }
+header, #options { flex-wrap: wrap; padding: 14px 24px; justify-content: space-between; border-bottom: 1px solid var(--line) }
+h1 { font-size: 1.22rem; letter-spacing: -.04em; gap: 10px; margin: 0 }
+h1 svg { width: 26px; color: var(--blue) }
+nav { margin-right: auto; margin-left: 34px }
+button, select { font: inherit; font-weight: 550; cursor: pointer; color: inherit; background: white; padding: 8px 13px; border: 1px solid var(--line); border-radius: 8px }
+nav button, #devices button, #zoom button { border: none }
+button:hover { background: #f4f6f9 }
+button[aria-pressed=true] { color: var(--blue); background: #eaf0ff }
+select { font-size: .9rem }
+#options { padding-block: 9px; color: #536078; font-size: .9rem; min-height: 54px; gap: 10px }
+#summary { margin-right: auto }
+[hidden] { display: none !important }
+main { position: relative; min-height: 0; background: radial-gradient(circle,#d8dee8 1px,transparent 1px) 0 0/19px 19px,#f5f7fb }
+#viewport, #panes { position: absolute; inset: 0; overflow: hidden }
+#viewport { touch-action: none; user-select: none; cursor: grab }
+#viewport.dragging { cursor: grabbing }
+#world, #lines, .node { position: absolute; left: 0; top: 0; transform-origin: top left }
+#lines { overflow: visible; pointer-events: none; z-index: 1 }
+#lines g { stroke: #4968be; stroke-linejoin: round; stroke-linecap: round; fill: none }
+.node { padding: 0; background: transparent; text-align: left; border: 0; border-radius: 18px }
+.node span { justify-content: space-between; font-size: 24px; margin-bottom: 12px; font-weight: 650; letter-spacing: -.02em }
+.node small { color: #647491; font-weight: 450; font-size: .8em }
+iframe { display: block; border: none; background: white; transform-origin: top left; border-radius: 18px; box-shadow: 0 0 0 2px #c6cfdf,0 12px 36px #2e44501a }
+.node:hover { color: var(--blue); background: none }
+.node:hover iframe { outline: 5px solid var(--blue) }
+.node iframe { pointer-events: none }
+#zoom { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 5px; border-radius: 12px; box-shadow: 0 3px 15px #23346318; border: 1px solid var(--line) }
+#zoom output { min-width: 49px; text-align: center; font-variant-numeric: tabular-nums }
+#plus, #minus { font-size: 1.2rem }
+#fit { border-left: 1px solid var(--line); border-radius: 0 }
+#panes { display: flex; gap: 20px; padding: 20px; justify-content: center; overflow: auto }
+.pane { min-width: 0; display: flex; flex-direction: column; flex: 1; gap: 18px; align-items: center }
+.pane-head { flex-wrap: wrap; justify-content: center }
+.frame { overflow: hidden; box-shadow: 0 5px 24px #25334c14; border-radius: 14px; background: white; border: 1px solid var(--line) }
+[role=alert] { position: fixed; bottom: 1rem; left: 1rem; background: white; padding: 1rem; color: #923328 }
+@media(max-width: 760px) {
+  header, #options { padding: 10px 12px; gap: 10px }
+  nav { order: 3; width: 100%; justify-content: space-between; margin: 0; gap: 0 }
+  nav button { padding: 7px; font-size: .86rem }
+  #panes { flex-direction: column; justify-content: start; padding: 12px }
+  .pane { flex: none }
+  #summary { font-size: .82rem }
+  #devices button { padding: 7px }
+}

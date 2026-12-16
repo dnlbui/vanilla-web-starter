@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flowboard · UI explorer</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./board.css">
+  <script type="module" src="./board.js"></script>
+</head>
+<body>
+  <header>
+    <h1><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="9" height="9" rx="2"/><rect x="17" y="16" width="9" height="9" rx="2"/><path d="M6 12v5q0 4 4 4h7M11 7h6q5 0 5 5v4"/></svg>Flowboard</h1>
+    <nav aria-label="Explore">
+      <button data-tab="flow">Flow</button>
+      <button data-tab="compare">Compare</button>
+      <button data-tab="components">Components</button>
+      <button data-tab="live">Live app</button>
+    </nav>
+    <select id="sample" aria-label="Sample data"><option value="sample">Sample data</option><option value="empty">Empty state</option></select>
+  </header>
+  <div id="options">
+    <div id="summary"></div>
+    <div id="devices">
+      <button data-size="mobile">Mobile</button>
+      <button data-size="desktop">Desktop</button>
+    </div>
+    <label id="part">Component <select id="component"></select></label>
+    <button id="reset">Reset demo</button>
+  </div>
+  <main>
+    <div id="viewport" aria-label="Flow diagram">
+      <div id="world">
+        <svg id="lines" aria-hidden="true">
+          <defs>
+            <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M0 1L11 6 0 11Z" fill="#4968be"/>
+            </marker>
+          </defs>
+          <g></g>
+        </svg>
+      </div>
+    </div>
+    <div id="panes"></div>
+    <div id="zoom">
+      <button id="minus" aria-label="Zoom out">−</button>
+      <output></output>
+      <button id="plus" aria-label="Zoom in">+</button>
+      <button id="fit">Fit</button>
+    </div>
+  </main>
+  <p role="alert" hidden></p>
+</body>
+</html>

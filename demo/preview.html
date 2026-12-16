@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI preview</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <script type="module">
+    import { start } from '../src/app.js';
+    import { fixture, memory, source } from './fixtures.js';
+
+    const settings = window.frameElement.settings;
+    const html = await source();
+    document.body.replaceChildren(...html.body.childNodes);
+    const store = memory();
+    start({ initial: fixture(settings.empty), preview: settings.preview, storage: () => store });
+    if (settings.component) {
+      const target = document.querySelector('.layer:last-child header') ??
+        document.querySelector('[data-component-id="' + CSS.escape(settings.component) + '"]');
+      if (target) {
+        target.style.outline = '4px solid #456bff';
+        target.style.outlineOffset = '-4px';
+        target.scrollIntoView({ block: 'center' });
+      }
+    }
+    document.body.dataset.ready = 'true';
+    window.frameElement.dispatchEvent(new Event('ready'));
+  </script>
+</body>
+</html>
