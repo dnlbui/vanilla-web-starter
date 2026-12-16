@@ -10,6 +10,8 @@ Development tools such as Playwright and CI actions may stay separate. Serving t
 
 Start with [CONTEXT.md](CONTEXT.md) for the project boundaries and verification commands.
 
+When authorized to publish directly to main in a repo with a demo branch, use `npm run push:main` from the intended commit. It updates both remote branches atomically. If it fails, inspect the cause before retrying. Keep the normal PR process for reviewed changes.
+
 | Task | Start here |
 | --- | --- |
 | Design a new product or redesign a site | [product-design](.agents/skills/product-design/SKILL.md) — research competitors and establish a visual direction before implementation |

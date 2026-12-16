@@ -6,4 +6,10 @@ The sync script uses a detached temporary worktree. It checks every demo commit 
 
 For GitHub template copies with unrelated histories, the script first checks that the two root commits match outside demo/. It attaches the initial demo tree to the initial main commit, then replays later demo work. Missing branches cause a visible failure. Select Include all branches at creation.
 
-Run npm run test:sync with Git and Bash to exercise ordinary rebases, unrelated template histories, invalid changes and competing pushes against disposable repositories.
+## Publishing shared changes
+
+The default sync reads both remote tips and can update only demo. It runs after pushes to main and on a quarter-hour schedule to recover from missed events. Each run fetches the latest main even when the event that started it is older.
+
+For direct publication, `npm run push:main` runs the same script with `--publish-main`. It requires the current commit to include origin/main. It validates the demo stack against the published history, rebases it onto that commit and uses an atomic push. Only demo has a force-with-lease. A rejected main update also blocks the demo update, and vice versa. If either branch is protected or the server lacks atomic push support, the transaction can fail safely.
+
+Run `npm run test:sync` with Git and Bash to exercise ordinary rebases, atomic publication, unrelated template histories, invalid changes and competing pushes against disposable repositories.

@@ -16,7 +16,7 @@ npm start
 
 Open [the app](http://127.0.0.1:4173/). The start command uses Python 3. Any static HTTP server rooted here works. No install is needed to run the app.
 
-GitHub creates independent histories when copying multiple branches. Run **Actions → Sync demo → Run workflow** on main once after creation, or let your first push to main trigger it. The first run checks that both original trees match outside demo/ before joining their histories. Keep GitHub Actions enabled and allow its token to update demo.
+GitHub creates independent histories when copying multiple branches. The first publish or scheduled sync checks that the original trees match outside demo/ before joining their histories. Keep GitHub Actions enabled and allow its token to update demo.
 
 ## Try the explorer
 
@@ -61,7 +61,11 @@ The browser suite starts its own local server. The map command writes **test-res
 
 ## Keep demo current
 
-[Sync demo](.github/workflows/sync-demo.yml) listens for pushes to main and checks again daily at 06:23 UTC in case GitHub misses a push. You can also run it manually from Actions. It rebases a linear stack of demo-only commits, verifies the entire demo tree is unchanged and pushes with an explicit lease. A conflict, a merge commit, edits outside demo/, or a concurrent push stops publication. Check the failed run, inspect the branches, then rerun from main. Until the job succeeds, demo can be behind.
+**Direct pushes with both branches.** From a full clone, run `npm run push:main` when ready to publish the current commit to main. This command prepares the rebased demo first, then pushes both branches in a single Git transaction. Either both updates succeed or neither does. It requires Git and Bash and no package installation. It does not change the branch you have checked out.
+
+**Merges and ordinary pushes.** [Sync demo](.github/workflows/sync-demo.yml) listens for pushes to main. It also checks at minutes 12, 27, 42 and 57 of each hour. If demo is already current, the job exits without pushing. [GitHub can delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), so recovery can take longer than 15 minutes. Private copies should budget for scheduled Actions runs.
+
+Both paths verify that the complete demo folder survives the rebase. A conflict, a merge in the demo stack or a demo commit that edits a shared file stops publication. Inspect the failed run and resolve the issue. The next sync checks the latest remote tips.
 
 Work on shared files on main. For demo edits, branch from a freshly fetched origin/demo, keep changes under demo/ and rebase local work onto the latest remote tip before publishing. If the automatic rebase changed the parent, use `git rebase --onto origin/demo <old-demo-tip>` from your topic branch. Review your local commits first. Never merge demo into main.
 
