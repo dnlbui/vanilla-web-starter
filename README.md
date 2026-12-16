@@ -63,7 +63,9 @@ The browser suite starts its own local server. The map command writes **test-res
 
 **Direct pushes with both branches.** From a full clone, run `npm run push:main` when ready to publish the current commit to main. This command prepares the rebased demo first, then pushes both branches in a single Git transaction. Either both updates succeed or neither does. It requires Git and Bash and no package installation. It does not change the branch you have checked out.
 
-**Merges and ordinary pushes.** [Sync demo](.github/workflows/sync-demo.yml) listens for pushes to main. It also checks at minutes 12, 27, 42 and 57 of each hour. If demo is already current, the job exits without pushing. [GitHub can delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), so recovery can take longer than 15 minutes. Private copies should budget for scheduled Actions runs.
+**Merges and ordinary pushes.** [Sync demo](.github/workflows/sync-demo.yml) listens for pushes to main and separately for pull requests merged into main. Both events can arrive for one merge. The jobs run one at a time and exit without pushing if demo is current. [Check whether demo includes the merge](docs/decisions/demo.md#check-demo-after-a-merge).
+
+The recovery schedule checks at minutes 12, 27, 42 and 57 of each hour. [GitHub can delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), so recovery can take longer than 15 minutes. Private copies should budget for scheduled Actions runs.
 
 Both paths verify that the complete demo folder survives the rebase. A conflict, a merge in the demo stack or a demo commit that edits a shared file stops publication. Inspect the failed run and resolve the issue. The next sync checks the latest remote tips.
 
