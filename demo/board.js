@@ -5,6 +5,8 @@ const $ = selector => document.querySelector(selector);
 const viewport = $('#viewport');
 const world = $('#world');
 const panes = $('#panes');
+const trace = $('#trace');
+const lines = $('#lines > g');
 const sizes = { mobile: [390, 790], desktop: [1140, 780] };
 let tab = 'flow';
 let device = 'desktop';
@@ -47,12 +49,50 @@ function paths() {
   return found;
 }
 
+function setupPaths() {
+  const titles = new Map(graph.nodes.map(node => [node.id, node.title]));
+  const arrow = $('#arrow');
+  const colors = ['#305cce', '#b13e78', '#007d73', '#b75009', '#7043c2', '#14779c', '#a12e34'];
+  graph.edges.forEach(({ from, to }, index) => {
+    trace.add(new Option(titles.get(from) + ' → ' + titles.get(to), index));
+    const marker = arrow.cloneNode(true);
+    marker.id = 'arrow-' + index;
+    marker.style.fill = colors[index] ?? `hsl(${index * 137.5} 70% 37%)`;
+    arrow.parentNode.append(marker);
+  });
+}
+
+function highlight(nodeId) {
+  for (const link of lines.children) {
+    const { from, to, index } = link.dataset;
+    const dim = trace.value ? index !== trace.value : nodeId && from !== nodeId && to !== nodeId;
+    link.classList.toggle('muted', Boolean(dim));
+  }
+}
+
+function selectPath(index) {
+  trace.value = index;
+  const selected = lines.querySelector(`[data-index="${index}"]`);
+  lines.querySelector('.selected')?.classList.remove('selected');
+  if (selected) {
+    selected.classList.add('selected');
+    lines.append(selected); // Paint this path above crossings.
+  }
+  const edge = graph.edges[index];
+  for (const [id, card] of cards) {
+    card.button.classList.toggle('endpoint', id === edge?.from || id === edge?.to);
+  }
+  const color = selected?.style.color || '';
+  trace.style.color = color;
+  world.style.setProperty('--trace', color);
+  highlight();
+}
+
 function drawLines() {
+  if (tab !== 'flow') return;
   const [w, h] = sizes[device];
-  const weight = device === 'desktop' ? 6 : 4;
-  const group = $('#lines g');
-  group.replaceChildren();
-  for (const { from, to } of graph.edges) {
+  lines.replaceChildren();
+  for (const [index, { from, to }] of graph.edges.entries()) {
     const a = cards.get(from), b = cards.get(to);
     const doc = a.frame.contentDocument;
     const active = doc?.querySelector('.layer:last-child') || doc?.querySelector('#app');
@@ -66,22 +106,25 @@ function drawLines() {
     const ty = b.y + h * (forward ? .48 : .72);
     const lane = graph.edges.filter(edge => edge.from === from).findIndex(edge => edge.to === to);
     const bend = (forward ? a.x : b.x) + w + (forward ? 54 + lane * 37 : 183);
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    const link = document.createElementNS(lines.namespaceURI, 'g');
+    Object.assign(link.dataset, { from, to, index });
+    link.style.color = $('#arrow-' + index).style.fill;
+    const title = document.createElementNS(lines.namespaceURI, 'title');
+    title.textContent = trace.options[index + 1].text;
+    const line = document.createElementNS(lines.namespaceURI, 'path');
     line.setAttribute('d', `M${sx} ${sy} H${bend} V${ty} H${tx}`);
-    line.setAttribute('stroke-width', weight);
-    line.setAttribute('marker-end', 'url(#arrow)');
-    const dot = document.createElementNS(line.namespaceURI, 'circle');
+    const hit = line.cloneNode();
+    hit.classList.add('hit');
+    line.classList.add('track');
+    line.setAttribute('marker-end', `url(#arrow-${index})`);
+    const dot = document.createElementNS(lines.namespaceURI, 'circle');
     dot.setAttribute('cx', sx);
     dot.setAttribute('cy', sy);
-    dot.setAttribute('r', weight * 2);
-    dot.setAttribute('fill', 'white');
-    dot.setAttribute('stroke-width', weight);
-    for (const shape of [line, dot]) {
-      shape.dataset.from = from;
-      shape.dataset.to = to;
-      group.append(shape);
-    }
+    link.append(title, hit, line, dot);
+    link.onclick = () => selectPath(trace.value === link.dataset.index ? '' : link.dataset.index);
+    lines.append(link);
   }
+  selectPath(trace.value);
 }
 
 function diagram() {
@@ -113,22 +156,18 @@ function diagram() {
     button.style.top = top + 'px';
     button.append(label, preview);
     button.onclick = () => switchTab('compare', id);
-    button.onpointerenter = () => {
-      for (const shape of document.querySelectorAll('#lines g > *')) {
-        shape.style.opacity = [shape.dataset.from, shape.dataset.to].includes(id) ? 1 : .1;
-      }
-    };
-    button.onpointerleave = () => {
-      for (const shape of document.querySelectorAll('#lines g > *')) shape.style.opacity = 1;
-    };
+    button.onpointerenter = () => highlight(id);
+    button.onpointerleave = () => highlight();
     world.append(button);
-    cards.set(id, { frame: preview, x: left, y: top + preview.offsetTop });
+    cards.set(id, { button, frame: preview, x: left, y: top + preview.offsetTop });
   }));
   drawLines();
   fit();
 }
 
 function position() {
+  // Keep SVG strokes and hit areas usable at every zoom level.
+  world.style.setProperty('--px', 1 / scale + 'px');
   world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
   $('output').textContent = Math.round(scale * 100) + '%';
 }
@@ -199,11 +238,12 @@ function switchTab(next, id) {
   const flow = tab === 'flow', live = tab === 'live', inspect = tab === 'components';
   for (const button of document.querySelectorAll('[data-tab]')) button.setAttribute('aria-pressed', button.dataset.tab === tab);
   for (const button of document.querySelectorAll('[data-size]')) button.setAttribute('aria-pressed', button.dataset.size === device);
+  trace.hidden = !flow;
   $('#devices').hidden = !flow && !live;
   $('#part').hidden = !inspect;
   $('#reset').hidden = !live;
   $('#summary').textContent = {
-    flow: graph.nodes.length + ' views · ' + graph.edges.length + ' links · Select a view to compare',
+    flow: graph.nodes.length + ' views · ' + graph.edges.length + ' links · Select a line to trace it',
     compare: 'Compare views and layouts', live: 'Temporary data · Reset to start again',
     components: 'Shared components in context',
   }[tab];
@@ -222,6 +262,14 @@ function switchTab(next, id) {
     }
   }
 }
+
+trace.onchange = () => selectPath(trace.value);
+document.addEventListener('keydown', event => {
+  if (tab === 'flow' && event.key === 'Escape') selectPath('');
+});
+viewport.addEventListener('pointerup', event => {
+  if (!viewport.classList.contains('dragging') && (event.target === viewport || event.target === world)) selectPath('');
+});
 
 viewport.onwheel = event => {
   event.preventDefault();
@@ -265,6 +313,7 @@ try {
   const html = await source();
   document.body.append(...html.querySelectorAll('template'));
   graph = catalog();
+  setupPaths();
   for (const { id, title } of graph.components) $('#component').add(new Option(title, id));
   switchTab('flow');
 } catch (error) {

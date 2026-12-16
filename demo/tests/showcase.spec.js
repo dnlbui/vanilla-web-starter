@@ -5,7 +5,7 @@ test('the diagram follows the production catalog and renders real templates', as
   await page.goto('/demo/');
   const catalog = await page.evaluate(async () => (await import('../src/views.js')).catalog());
   await expect(page.locator('.node')).toHaveCount(catalog.nodes.length);
-  await expect(page.locator('#lines g path')).toHaveCount(catalog.edges.length);
+  await expect(page.locator('#lines .track')).toHaveCount(catalog.edges.length);
   for (const node of catalog.nodes) {
     const frame = page.frameLocator(`[data-id="${node.id}"] iframe`);
     await expect(frame.locator('body')).toHaveAttribute('data-ready', 'true');
@@ -42,4 +42,41 @@ test('demo preserves form across viewport switch, submits and resets without tou
   await expect(app.getByText('Only in demo')).toHaveCount(0);
   await page.locator('#sample').selectOption('empty');
   await expect(app.getByText('No tasks here yet.')).toBeVisible();
+});
+
+test('click a colored path to trace its direction and isolate both endpoints', async ({ page }) => {
+  await page.goto('/demo/');
+  for (const frame of await page.locator('.node iframe').all()) {
+    await expect(frame.contentFrame().locator('body')).toHaveAttribute('data-ready', 'true');
+  }
+  const picker = page.getByLabel('Trace a path');
+  const outgoing = page.locator('#lines [data-from="tasks"] .track');
+  const colors = await outgoing.evaluateAll(paths => paths.map(path => getComputedStyle(path).stroke));
+  expect(new Set(colors).size).toBe(3);
+
+  const route = page.locator('#lines [data-from="tasks"][data-to="compose"] .track');
+  const point = await route.evaluate(path => {
+    const p = path.getPointAtLength(path.getTotalLength() * .72).matrixTransform(path.getScreenCTM());
+    return { x: p.x, y: p.y };
+  });
+  await page.mouse.click(point.x, point.y);
+  await expect(picker.locator('option:checked')).toHaveText('My tasks → New task');
+  await expect(page.locator('.node.endpoint')).toHaveCount(2);
+  await expect(page.locator('#lines .muted')).toHaveCount(6);
+  await expect(route).toHaveCSS('animation-name', 'flow');
+  const offset = () => route.evaluate(path => getComputedStyle(path).strokeDashoffset);
+  const initial = await offset();
+  await expect.poll(offset).not.toBe(initial);
+  await page.mouse.click(point.x, point.y);
+  await expect(picker).toHaveValue('');
+  await expect(route).toHaveCSS('animation-name', 'none');
+
+  await picker.selectOption({ label: 'New task → Choose label' });
+  await page.getByRole('button', { name: 'Mobile' }).click();
+  await expect(page.locator('#lines .selected title')).toHaveText('New task → Choose label');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('#lines .selected .track')).toHaveCSS('animation-name', 'none');
+  await page.keyboard.press('Escape');
+  await expect(picker).toHaveValue('');
+  await expect(page.locator('#lines .muted')).toHaveCount(0);
 });
