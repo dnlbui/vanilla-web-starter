@@ -36,11 +36,14 @@ export function catalog() {
     }
     if (route) routes.add(route);
     const view = render(id);
-    const uses = [...template.content.querySelectorAll('[data-include]')].map(el => el.dataset.include);
-    if (kind === 'modal') uses.push('panel');
+    const roots = [view];
+    if (kind === 'modal') roots.push(render('panel'));
+    const includes = roots.flatMap(root => [...root.querySelectorAll('[data-component-id]')]);
+    const uses = [...new Set(includes.map(el => el.dataset.componentId))];
     nodes.push({ id, title, kind, route, uses });
     const targets = new Map();
-    for (const el of view.querySelectorAll('[data-open], [data-go]')) {
+    const controls = roots.flatMap(root => [...root.querySelectorAll('[data-open], [data-go]')]);
+    for (const el of controls) {
       const to = el.dataset.open || el.dataset.go;
       if (to !== id) targets.set(to, el.dataset.open ? 'modal' : 'screen');
     }

@@ -21,3 +21,24 @@ test('generate the system map from live templates', async ({ page }) => {
     ...components.map(c => '- ' + c.title + ' (' + c.id + ') → ' + names(nodes.filter(n => n.uses.includes(c.id)).map(n => n.id))), ''];
   await writeFile('test-results/system-map.md', map.join('\n'));
 });
+
+test('new views, nested components and conditional links appear without editing a second map', async ({ page }) => {
+  await page.goto('/');
+  const graph = await page.evaluate(async () => {
+    const { catalog } = await import('./src/views.js');
+    document.body.insertAdjacentHTML('beforeend', `
+      <template id="help-entry" data-component="Help link"><button data-go="help">Help</button></template>
+      <template id="help" data-screen="Help" data-links="feedback"><main>Help</main></template>
+      <template id="feedback" data-modal="Feedback"><p>Thanks</p></template>
+    `);
+    document.querySelector('#workspace').content.querySelector('nav')
+      .insertAdjacentHTML('beforeend', '<div data-include="help-entry"></div>');
+    return catalog();
+  });
+  expect(graph.nodes.find(node => node.id === 'tasks').uses).toContain('help-entry');
+  expect(graph.nodes.find(node => node.id === 'help').route).toBe('/help');
+  expect(graph.edges).toEqual(expect.arrayContaining([
+    expect.objectContaining({ from: 'completed', to: 'help' }),
+    expect.objectContaining({ from: 'help', to: 'feedback' }),
+  ]));
+});
