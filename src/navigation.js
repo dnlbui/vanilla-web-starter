@@ -10,7 +10,7 @@ export function navigation(app, controllers, { preview } = {}) {
   const cache = new Map();
   const completed = new Set();
   const stack = [];
-  const session = crypto.getRandomValues(new Uint32Array(3)).join('-');
+  let session = crypto.getRandomValues(new Uint32Array(3)).join('-');
   let current;
   let busy = false;
   let pending;
@@ -81,7 +81,7 @@ export function navigation(app, controllers, { preview } = {}) {
 
   function open(id) {
     if (busy || byId(id)?.kind !== 'modal' || stack.some(m => m.view.id === id)) return;
-    visit(current.screen, [...current.items, { id, key: ++serial }]);
+    visit(current.screen, [...current.items, { id, key: ++serial, parent: current.index }]);
   }
 
   async function go(id) {
@@ -92,7 +92,7 @@ export function navigation(app, controllers, { preview } = {}) {
   }
 
   // UI exits use the same entries as browser Back. No extra entries on cancel.
-  async function close(scope = 'one', { result, complete = false } = {}) {
+  async function close(scope = 'one', { result, complete = false, discard = false } = {}) {
     if (busy || !stack.length) return;
     busy = true;
     const count = scope === 'all' ? stack.length : 1;
@@ -100,12 +100,13 @@ export function navigation(app, controllers, { preview } = {}) {
     if (complete) {
       if (!leaving.every(item => item.clearDraft())) { busy = false; return; }
       for (const item of leaving) completed.add(item.keyId);
-    } else if (!await approveClose(leaving)) {
+    } else if (!await approveClose(leaving, discard)) {
       busy = false;
       return;
     }
-    pending = { index: current.index - count, result };
-    history.go(-count);
+    const index = current.items.at(-count).parent;
+    pending = { index, result };
+    history.go(index - current.index);
   }
 
   function loadRoute() {
@@ -121,14 +122,25 @@ export function navigation(app, controllers, { preview } = {}) {
       busy = false;
       return;
     }
-    if (busy) return;
+    if (busy) {
+      // Another history gesture during the prompt must not bypass it.
+      if (state?.session === session && !pending) {
+        document.querySelector('dialog[open]')?.close('cancel');
+      }
+      return;
+    }
     busy = true;
     const known = state?.session === session;
     const depth = known ? sharedDepth(state) : 0;
+    if (known && state.index < current.index && stack.length && depth === stack.length) {
+      busy = false;
+      history.back();
+      return;
+    }
     if (!await approveClose(stack.slice(depth))) {
-      if (known) {
+      if (known && history.state?.session === session && current.index !== history.state.index) {
         pending = { index: current.index };
-        history.go(current.index - state.index);
+        history.go(current.index - history.state.index);
       } else {
         history.replaceState(current, '', url(current));
         busy = false;
@@ -136,6 +148,7 @@ export function navigation(app, controllers, { preview } = {}) {
       return;
     }
     busy = false;
+    if (!known && state?.session) return visit(home.id, [], true);
     if (!known) return loadRoute();
     // A completed entry is a tombstone. Never recreate a submitted workflow.
     const cut = state.items.findIndex(item => completed.has(item.key));
@@ -162,6 +175,7 @@ export function navigation(app, controllers, { preview } = {}) {
       if (el.dataset.open) open(el.dataset.open);
       if (el.hasAttribute('data-back')) exit('back');
       if (el.hasAttribute('data-close')) exit('close');
+      if (el.hasAttribute('data-discard')) close('one', { discard: true });
       if (el.hasAttribute('data-result')) close('one', { result: el.dataset.result });
     });
     document.addEventListener('keydown', event => {
@@ -169,5 +183,15 @@ export function navigation(app, controllers, { preview } = {}) {
     });
     loadRoute();
   }
-  return { open, go, close };
+  function reset() {
+    // Call after clearing account data. Old history cannot restore this session.
+    session = crypto.getRandomValues(new Uint32Array(3)).join('-');
+    for (const modal of stack) modal.discard = true;
+    for (const modal of cache.values()) modal.onClose?.();
+    cache.clear();
+    completed.clear();
+    current = null;
+    visit(home.id, [], true);
+  }
+  return { open, go, close, reset };
 }

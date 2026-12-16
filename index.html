@@ -95,7 +95,10 @@
       <label>Notes<textarea name="notes" rows="4" maxlength="500" placeholder="Add a little context"></textarea></label>
       <input name="label" type="hidden" value="Personal">
       <button type="button" data-open="labels">Label <span class="tag">Personal</span></button>
-      <div class="actions"><button class="primary">Add task</button></div>
+      <div class="actions">
+        <button type="button" data-discard>Discard draft</button>
+        <button class="primary">Add task</button>
+      </div>
     </form>
   </template>
 

@@ -74,7 +74,8 @@ function drawTasks(data, completed) {
   document.querySelector('.avatar').textContent = data.name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
   const done = data.tasks.filter(task => task.done).length;
   if (!completed) {
-    document.querySelector('[data-progress]').textContent = done + ' of ' + data.tasks.length + ' complete';
+    document.querySelector('[data-progress]').textContent = data.tasks.length
+      ? done + ' of ' + data.tasks.length + ' complete' : 'A fresh start';
     const progress = document.querySelector('progress');
     progress.max = data.tasks.length || 1;
     progress.value = done;

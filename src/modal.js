@@ -6,7 +6,7 @@ function fields(root) {
 
 function valueOf(el) {
   if (el.type === 'checkbox' || el.type === 'radio') return el.checked;
-  if (el.multiple) return [...el.selectedOptions].map(option => option.value);
+  if (el.multiple && el.selectedOptions) return [...el.selectedOptions].map(option => option.value);
   return el.value;
 }
 
@@ -78,8 +78,9 @@ export class Modal {
     try {
       const saved = JSON.parse(this.storage.getItem(this.key) ?? '[]');
       for (const field of this.draftFields) {
-        const entry = saved.find(([name]) => name === field.name);
-        if (!entry) continue;
+        const position = saved.findIndex(([name]) => name === field.name);
+        if (position < 0) continue;
+        const [entry] = saved.splice(position, 1);
         const value = entry[1];
         if (field.type === 'checkbox' || field.type === 'radio') field.checked = value === true;
         else if (field.multiple) {
@@ -105,8 +106,8 @@ export class Modal {
 }
 
 // Decide for the entire stack before removing a single layer.
-export async function approveClose(leaving) {
-  const confirm = leaving.filter(item => item.constructor.unsavedChanges === 'confirm' && item.dirty);
+export async function approveClose(leaving, discard = false) {
+  const confirm = leaving.filter(item => (discard || item.constructor.unsavedChanges === 'confirm') && item.dirty);
   if (confirm.length) {
     const dialog = document.querySelector('#confirm');
     dialog.querySelector('ul').replaceChildren(...confirm.map(item => {
@@ -114,6 +115,7 @@ export async function approveClose(leaving) {
       li.textContent = item.view.title;
       return li;
     }));
+    dialog.querySelector('.danger').textContent = confirm.length === 1 ? 'Discard' : 'Discard all';
     dialog.returnValue = '';
     const answer = new Promise(resolve => dialog.addEventListener('close', resolve, { once: true }));
     dialog.showModal();
@@ -121,9 +123,9 @@ export async function approveClose(leaving) {
     if (dialog.returnValue !== 'discard') return false;
   }
   for (const item of leaving) {
-    if (!confirm.includes(item) && item.dirty && !item.saveDraft()) return false;
+    if (!discard && !confirm.includes(item) && item.dirty && !item.saveDraft()) return false;
   }
-  for (const item of confirm) {
+  for (const item of discard ? leaving : confirm) {
     if (!item.clearDraft()) return false;
     item.discard = true;
   }

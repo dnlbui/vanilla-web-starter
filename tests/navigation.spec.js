@@ -123,3 +123,28 @@ test('app works at narrow widths and completed tasks persist', async ({ page }) 
   await expect(page.getByRole('checkbox', { name: 'Ship' })).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('discarding a draft clears storage and Forward starts fresh', async ({ page }) => {
+  await click(page, 'New task');
+  await page.getByLabel('Task name').fill('Private note');
+  await click(page, 'Discard draft');
+  await click(page, 'Keep editing');
+  await expect(page.getByLabel('Task name')).toHaveValue('Private note');
+  await click(page, 'Discard draft');
+  await click(page, 'Discard');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await forward(page);
+  await expect(page.getByLabel('Task name')).toHaveValue('');
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+});
+
+test('Forward after a completed child leaves the parent closable in one step', async ({ page }) => {
+  await page.locator('.account').click();
+  await click(page, 'Preferences');
+  await click(page, 'Save preferences');
+  await expect(dialog(page, 'Preferences')).toHaveCount(0);
+  await forward(page);
+  await page.waitForFunction(() => history.state.index === 2);
+  await click(page, 'Close');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
