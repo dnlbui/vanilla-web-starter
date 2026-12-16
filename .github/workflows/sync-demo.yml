@@ -2,6 +2,10 @@ name: Sync demo
 on:
   push:
     branches: [main]
+  # A merged PR can also start the sync if its push event was missed.
+  pull_request:
+    branches: [main]
+    types: [closed]
   workflow_dispatch:
   # Catch missed pushes without relying on another push. Avoid the hour boundary.
   schedule:
@@ -13,11 +17,14 @@ permissions:
   contents: write
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: refs/heads/main
           fetch-depth: 0
       - name: Rebase demo and verify its contents
         run: |
