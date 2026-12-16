@@ -1,5 +1,13 @@
 # Vanilla web starter
 
+## Runtime dependencies
+
+Keep both the app and demo dependency-free at runtime unless the user explicitly requests a specific exception. Use native HTML, CSS, JavaScript, browser APIs and project-owned files. This also applies to code copied or vendored from other repositories, CDN scripts, external fonts, and packages bundled into the app. Ask before adding a runtime dependency if the request is unclear.
+
+Development tools such as Playwright and CI actions may stay separate. Serving the repository with a static HTTP server must remain enough to run the app and demo without installing packages or building assets.
+
+## Task index
+
 Start with [CONTEXT.md](CONTEXT.md) for the project boundaries and verification commands.
 
 | Task | Start here |
