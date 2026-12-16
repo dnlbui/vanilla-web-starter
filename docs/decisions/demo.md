@@ -8,7 +8,7 @@ For GitHub template copies with unrelated histories, the script first checks tha
 
 ## Publishing shared changes
 
-The default sync reads both remote tips and can update only demo. It runs after pushes to main and on a quarter-hour schedule to recover from missed events. Each run fetches the latest main even when the event that started it is older.
+The default sync reads both remote tips and can update only demo. Pushes to main and pull requests merged into main can each start the job. Closing a PR without merging skips the job. The checkout always uses main. Each run fetches the latest remote tips, so a duplicate event or a delayed scheduled check can safely exit when demo is current.
 
 For direct publication, `npm run push:main` runs the same script with `--publish-main`. It requires the current commit to include origin/main. It validates the demo stack against the published history, rebases it onto that commit and uses an atomic push. Only demo has a force-with-lease. A rejected main update also blocks the demo update, and vice versa. If either branch is protected or the server lacks atomic push support, the transaction can fail safely.
 
@@ -25,3 +25,5 @@ git diff --name-only origin/main origin/demo
 ```
 
 The first count is how many commits demo is missing from main. It should be zero. The second counts demo's own commits. Every changed path should start with `demo/`.
+
+If demo is behind, open **Actions → Sync demo**. Look for a push, merged pull request or scheduled run after the merge. A manual run only confirms that the job can execute. If no automatic run appears, check the [workflow triggers](../../.github/workflows/sync-demo.yml) and the repository's Actions settings. If a run failed, inspect its logs before changing either branch.
