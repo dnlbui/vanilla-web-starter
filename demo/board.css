@@ -25,7 +25,7 @@ main { position: relative; min-height: 0; background: radial-gradient(circle,#d8
 #lines .hit { pointer-events: stroke; cursor: pointer; stroke-width: calc(16 * var(--px)); stroke-opacity: 0 }
 #lines .track { stroke-width: calc(1.9 * var(--px)) }
 #lines .muted { opacity: .14 }
-#lines .muted:hover { opacity: .7 }
+#world:not(:has(.hovered)) #lines .muted:hover { opacity: .7 }
 #lines g:hover > .hit, #lines .selected .hit { stroke-opacity: .12 }
 #lines .selected .track { stroke-width: calc(3 * var(--px)) }
 .node.endpoint iframe { outline: calc(2 * var(--px)) solid var(--trace) }
@@ -43,7 +43,9 @@ main { position: relative; min-height: 0; background: radial-gradient(circle,#d8
 .node small { color: #647491; font-weight: 450; font-size: .8em }
 iframe { display: block; border: none; background: white; transform-origin: top left; border-radius: 18px; box-shadow: 0 0 0 2px #c6cfdf,0 12px 36px #2e44501a }
 .node:hover { color: var(--blue); background: none }
-.node:hover iframe { outline: 5px solid var(--blue) }
+.node.hovered iframe { outline: calc(2 * var(--px)) solid var(--blue) }
+.node.muted { opacity: .2 }
+.node.neighbor { opacity: .65 }
 .node iframe { pointer-events: none }
 #zoom { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: white; padding: 5px; border-radius: 12px; box-shadow: 0 3px 15px #23346318; border: 1px solid var(--line) }
 #zoom output { min-width: 49px; text-align: center; font-variant-numeric: tabular-nums }

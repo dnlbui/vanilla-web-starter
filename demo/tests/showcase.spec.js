@@ -80,3 +80,37 @@ test('click a colored path to trace its direction and isolate both endpoints', a
   await expect(picker).toHaveValue('');
   await expect(page.locator('#lines .muted')).toHaveCount(0);
 });
+
+test('hover traces incoming and outgoing links, then restores the pinned path', async ({ page }) => {
+  await page.goto('/demo/');
+  const paths = page.locator('#lines [data-from]');
+  const animated = () => paths.evaluateAll(links => links
+    .filter(link => getComputedStyle(link.querySelector('.track')).animationName === 'flow')
+    .map(link => link.dataset.from + ' → ' + link.dataset.to).sort());
+  const profile = page.locator('.node[data-id="profile"]');
+  const tasks = page.locator('.node[data-id="tasks"]');
+  const labels = page.locator('.node[data-id="labels"]');
+  await profile.hover();
+  await expect.poll(animated).toEqual(['completed → profile', 'profile → preferences', 'tasks → profile']);
+  await expect(profile).toHaveCSS('opacity', '1');
+  await expect(labels).toHaveCSS('opacity', '0.2');
+  await expect(page.locator('#lines [data-to="labels"]')).toHaveCSS('opacity', '0.14');
+  await page.mouse.move(5, 5);
+  await expect.poll(animated).toEqual([]);
+  await expect(labels).toHaveCSS('opacity', '1');
+
+  const picker = page.getByLabel('Trace a path');
+  await picker.selectOption({ label: 'New task → Choose label' });
+  await page.getByRole('button', { name: 'Mobile' }).click();
+  await tasks.hover();
+  await expect.poll(animated).toEqual(['completed → tasks', 'tasks → completed', 'tasks → compose', 'tasks → profile']);
+  await expect(picker.locator('option:checked')).toHaveText('New task → Choose label');
+  await page.mouse.move(5, 5);
+  await expect.poll(animated).toEqual(['compose → labels']);
+  await expect(labels).toHaveCSS('opacity', '1');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await profile.hover();
+  await expect.poll(animated).toEqual([]);
+  await expect(page.locator('#lines [data-to="preferences"]')).toHaveCSS('opacity', '1');
+  await expect(labels).toHaveCSS('opacity', '0.2');
+});

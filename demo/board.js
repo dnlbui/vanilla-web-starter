@@ -16,6 +16,7 @@ let scale = 1;
 let x = 0, y = 0;
 let width, height;
 let drag;
+let hovered;
 
 function frame(preview, size, title, component) {
   const iframe = document.createElement('iframe');
@@ -63,25 +64,29 @@ function setupPaths() {
 }
 
 function highlight(nodeId) {
+  hovered = nodeId;
+  const neighbors = new Set();
+  const pinned = graph.edges[trace.value];
   for (const link of lines.children) {
     const { from, to, index } = link.dataset;
-    const dim = trace.value ? index !== trace.value : nodeId && from !== nodeId && to !== nodeId;
-    link.classList.toggle('muted', Boolean(dim));
+    const connected = from === nodeId || to === nodeId;
+    const active = nodeId ? connected : index === trace.value;
+    link.classList.toggle('selected', active);
+    link.classList.toggle('muted', Boolean(nodeId || pinned) && !active);
+    if (connected) neighbors.add(from === nodeId ? to : from);
+  }
+  for (const [id, { button }] of cards) {
+    button.classList.toggle('endpoint', !nodeId && (id === pinned?.from || id === pinned?.to));
+    button.classList.toggle('muted', Boolean(nodeId) && id !== nodeId);
+    button.classList.toggle('neighbor', neighbors.has(id));
+    button.classList.toggle('hovered', id === nodeId);
   }
 }
 
 function selectPath(index) {
   trace.value = index;
   const selected = lines.querySelector(`[data-index="${index}"]`);
-  lines.querySelector('.selected')?.classList.remove('selected');
-  if (selected) {
-    selected.classList.add('selected');
-    lines.append(selected); // Paint this path above crossings.
-  }
-  const edge = graph.edges[index];
-  for (const [id, card] of cards) {
-    card.button.classList.toggle('endpoint', id === edge?.from || id === edge?.to);
-  }
+  if (selected) lines.append(selected); // Paint this path above crossings.
   const color = selected?.style.color || '';
   trace.style.color = color;
   world.style.setProperty('--trace', color);
@@ -124,10 +129,13 @@ function drawLines() {
     link.onclick = () => selectPath(trace.value === link.dataset.index ? '' : link.dataset.index);
     lines.append(link);
   }
-  selectPath(trace.value);
+  const pinned = lines.querySelector(`[data-index="${trace.value}"]`);
+  if (pinned) lines.append(pinned);
+  highlight(hovered);
 }
 
 function diagram() {
+  hovered = undefined;
   world.querySelectorAll('.node').forEach(node => node.remove());
   cards.clear();
   const columns = [];
@@ -156,8 +164,6 @@ function diagram() {
     button.style.top = top + 'px';
     button.append(label, preview);
     button.onclick = () => switchTab('compare', id);
-    button.onpointerenter = () => highlight(id);
-    button.onpointerleave = () => highlight();
     world.append(button);
     cards.set(id, { button, frame: preview, x: left, y: top + preview.offsetTop });
   }));
@@ -243,7 +249,7 @@ function switchTab(next, id) {
   $('#part').hidden = !inspect;
   $('#reset').hidden = !live;
   $('#summary').textContent = {
-    flow: graph.nodes.length + ' views · ' + graph.edges.length + ' links · Select a line to trace it',
+    flow: graph.nodes.length + ' views · ' + graph.edges.length + ' links · Hover a view or select a line',
     compare: 'Compare views and layouts', live: 'Temporary data · Reset to start again',
     components: 'Shared components in context',
   }[tab];
@@ -279,10 +285,20 @@ viewport.onwheel = event => {
 viewport.onpointerdown = event => {
   drag = { startX: event.clientX, startY: event.clientY, x, y };
 };
+viewport.onpointerleave = () => highlight();
 viewport.onpointermove = event => {
+  if (!event.buttons && event.pointerType !== 'touch') {
+    // An SVG hit area can cross a preview. Keep tracing the view underneath it.
+    const node = event.target.closest('#lines')
+      ? document.elementsFromPoint(event.clientX, event.clientY).find(el => el.matches('.node'))
+      : event.target.closest('.node');
+    const id = node?.dataset.id;
+    if (id !== hovered) highlight(id);
+  }
   if (!drag || !event.buttons) return;
   const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
   if (Math.hypot(dx, dy) < 5) return;
+  if (hovered) highlight();
   viewport.setPointerCapture(event.pointerId);
   viewport.classList.add('dragging');
   x = drag.x + dx;
