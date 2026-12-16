@@ -9,7 +9,9 @@ function expand(fragment, parents = []) {
 export function render(id, parents = []) {
   const source = document.getElementById(id);
   if (!source?.content || parents.includes(id)) throw Error('Missing or circular template ' + id);
-  return expand(source.content.cloneNode(true), [...parents, id]);
+  const fragment = expand(source.content.cloneNode(true), [...parents, id]);
+  if (source.dataset.component) fragment.firstElementChild.dataset.componentId = id;
+  return fragment;
 }
 
 export function catalog() {
