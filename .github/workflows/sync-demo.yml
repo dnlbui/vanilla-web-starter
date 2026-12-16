@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Recover from missed push events. An up-to-date branch is a no-op.
+  schedule:
+    - cron: '23 6 * * *'
 concurrency:
   group: sync-demo
   cancel-in-progress: false

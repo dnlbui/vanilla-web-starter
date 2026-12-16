@@ -55,7 +55,7 @@ The browser suite starts its own local server. The map command writes **test-res
 
 ## Keep demo current
 
-Every push to main runs [Sync demo](.github/workflows/sync-demo.yml). It rebases a linear stack of demo-only commits, verifies the entire demo tree is unchanged and pushes with an explicit lease. A conflict, a merge commit, edits outside demo/, or a concurrent push stops publication. Check the failed run, inspect the branches, then rerun from main. Until the job succeeds, demo can be behind.
+[Sync demo](.github/workflows/sync-demo.yml) listens for pushes to main and checks again daily at 06:23 UTC in case GitHub misses a push. You can also run it manually from Actions. It rebases a linear stack of demo-only commits, verifies the entire demo tree is unchanged and pushes with an explicit lease. A conflict, a merge commit, edits outside demo/, or a concurrent push stops publication. Check the failed run, inspect the branches, then rerun from main. Until the job succeeds, demo can be behind.
 
 Work on shared files on main. For demo edits, branch from a freshly fetched origin/demo, keep changes under demo/ and rebase local work onto the latest remote tip before publishing. If the automatic rebase changed the parent, use `git rebase --onto origin/demo <old-demo-tip>` from your topic branch. Review your local commits first. Never merge demo into main.
 
