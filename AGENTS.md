@@ -1,0 +1,16 @@
+# Vanilla web starter
+
+Start with [CONTEXT.md](CONTEXT.md) for the project boundaries and verification commands.
+
+| Task | Start here |
+| --- | --- |
+| Add a screen | [add-screen](.agents/skills/add-screen/SKILL.md) |
+| Add a modal or form | [add-modal](.agents/skills/add-modal/SKILL.md) |
+| Share a component | [add-component](.agents/skills/add-component/SKILL.md) |
+| Implement a feature | [implement-feature](.agents/skills/implement-feature/SKILL.md) |
+| Reproduce and fix a bug | [fix-bug](.agents/skills/fix-bug/SKILL.md) |
+| Review a change | [review-code](.agents/skills/review-code/SKILL.md) |
+| Update guides or generate the map | [update-documentation](.agents/skills/update-documentation/SKILL.md) |
+| Trace navigation and storage | [Architecture](docs/architecture.md) |
+| Change the explorer or its sync | [Demo decision](docs/decisions/demo.md) and demo/CONTEXT.md on demo only |
+| Adjust layout or colors | [Design system](docs/design-system.md) |

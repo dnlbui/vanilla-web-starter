@@ -1,0 +1,62 @@
+# Vanilla web starter
+
+Start with one HTML file, native templates, CSS and JavaScript modules. No build step or runtime dependencies. Grove, a small local task list, demonstrates the patterns and can be replaced.
+
+## Create a project
+
+Choose **Use this template → Create a new repository** on GitHub. Select **Include all branches** to get the UI explorer. A main-only copy runs the app by itself and should omit the Sync demo workflow if you do not want the explorer.
+
+Alternatively, use the GitHub CLI.
+
+```sh
+gh repo create my-project --template dnlbui/vanilla-web-starter --include-all-branches --private --clone
+cd my-project
+npm start
+```
+
+Open [the app](http://127.0.0.1:4173/). The start command uses Python 3. Any static HTTP server rooted here works. No install is needed to run the app.
+
+GitHub creates independent histories when copying multiple branches. Run **Actions → Sync demo → Run workflow** on main once after creation, or let your first push to main trigger it. The first run checks that both original trees match outside demo/ before joining their histories. Keep GitHub Actions enabled and allow its token to update demo.
+
+## Try the explorer
+
+```sh
+git fetch origin
+git switch demo
+npm start
+```
+
+Open [Flowboard](http://127.0.0.1:4173/demo/). The app at / still works on this branch.
+
+- **Flow** draws links from real controls to rendered screens. Scroll to zoom, drag to pan, hover to trace a path and select a view to compare it.
+- **Compare** shows any two views at desktop or mobile widths.
+- **Components** highlights shared pieces in the views that use them.
+- **Live app** runs the same app with temporary data. Switch widths while editing a task, open the label picker, and go Back. Reset to start over.
+
+## Make it yours
+
+1. Start with [index.html](index.html). Edit a template and connect it with `data-go` or `data-open`. See [navigation and forms](docs/architecture.md).
+2. Replace Grove's controllers, task renderer and persistence in [src/app.js](src/app.js). Update the name, colors and artwork in [styles.css](styles.css), the page title and the title suffix in [src/navigation.js](src/navigation.js).
+3. Adapt the example tests and, on demo, the sample data in `demo/fixtures.js`. No second set of UI templates is needed.
+
+## Verify changes
+
+Use Node 20 or newer for the development tools.
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+npm run test:sync
+npm run map
+```
+
+The browser suite starts its own local server. The map command writes **test-results/system-map.md** and checks that views are reachable. CI uploads it as the **system-map** artifact. Run on demo to include explorer tests.
+
+## Keep demo current
+
+Every push to main runs [Sync demo](.github/workflows/sync-demo.yml). It rebases a linear stack of demo-only commits, verifies the entire demo tree is unchanged and pushes with an explicit lease. A conflict, a merge commit, edits outside demo/, or a concurrent push stops publication. Check the failed run, inspect the branches, then rerun from main. Until the job succeeds, demo can be behind.
+
+Work on shared files on main. For demo edits, branch from a freshly fetched origin/demo, keep changes under demo/ and rebase local work onto the latest remote tip before publishing. If the automatic rebase changed the parent, use `git rebase --onto origin/demo <old-demo-tip>` from your topic branch. Review your local commits first. Never merge demo into main.
+
+Read [AGENTS.md](AGENTS.md) for a task index and [the branch decision](docs/decisions/demo.md) for the safety checks.
