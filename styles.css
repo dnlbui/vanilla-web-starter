@@ -1,0 +1,117 @@
+:root {
+  color-scheme: light;
+  --paper: #fafbf8;
+  --ink: #203c34;
+  --muted: #5d7068;
+  --green: #20614e;
+  --tint: #e2efe6;
+  --line: #dce5dd;
+  font: 16px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box }
+body, h1, h2, p, ul { margin: 0 }
+[hidden] { display: none !important }
+button, input, select, textarea { font: inherit; color: inherit }
+button, select { cursor: pointer }
+button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: white;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: .92rem;
+}
+button:hover { background: var(--tint) }
+button:active { transform: translateY(1px) }
+:focus-visible { outline: 3px solid #499778; outline-offset: 3px }
+.primary, .danger { color: white; border-color: transparent; background: var(--green) }
+.primary:hover { background: #174637 }
+.danger { background: #ae3c31 }
+.danger:hover { background: #812920 }
+svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+h1 { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 600; line-height: 1.15; letter-spacing: -.055em }
+h2 { font-size: 1.18rem; font-weight: 600; letter-spacing: -.03em }
+header, .list-head, .actions { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+#app { display: grid; grid-template-columns: 242px minmax(0, 1fr) }
+aside { background: #f1f5ee; padding: 36px 21px 24px; position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 46px; border-right: 1px solid var(--line) }
+.brand { display: flex; align-items: center; gap: 10px; padding-left: 12px; font-weight: 650; font-size: 1.6rem; letter-spacing: -.05em }
+.brand svg { fill: var(--green); stroke: none; width: 34px; height: 34px }
+nav { display: flex; flex-direction: column; gap: 6px; flex: 1 }
+nav button { border: 0; background: none; justify-content: start; padding: 13px 15px; gap: 13px; color: var(--muted) }
+nav button[aria-current] { color: #174f3d; background: #daebde }
+.account { margin-top: auto; padding: 12px 8px; color: var(--ink) }
+.avatar { background: #f2dbba; width: 35px; height: 35px; border-radius: 50%; display: grid; place-items: center; font-size: .82rem; flex: none; color: #634925 }
+.account svg { margin-left: auto; flex: none; width: 16px }
+.name { white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.mobile { display: none }
+main { width: min(86%, 880px); margin: 0 auto; padding: clamp(42px, 7vh, 82px) 0 64px }
+.landscape { border-radius: 22px; margin-top: 34px; padding: 34px 36px; background: #e4eddf url('./hills.svg') right bottom / auto 100% no-repeat }
+.eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .135em; text-transform: uppercase; color: #466651 }
+.landscape h2 { font-size: clamp(1.4rem, 2.4vw, 1.85rem); margin: 8px 0 16px; letter-spacing: -.045em }
+progress { display: block; border: none; height: 7px; width: min(45%, 245px); border-radius: 99px; overflow: hidden; background: #c3d5c5; accent-color: var(--green) }
+progress::-webkit-progress-bar { background: #c3d5c5 }
+progress::-webkit-progress-value { background: var(--green); border-radius: 99px }
+progress::-moz-progress-bar { background: var(--green) }
+.list-head { margin: 35px 0 14px }
+.filter { display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); font-weight: 400 }
+.filter select { width: auto; padding: 6px; background: transparent; border: none; font-weight: 600; color: var(--ink) }
+.tasks { display: grid; list-style: none; padding: 0; gap: 10px }
+.tasks li { display: flex; align-items: center; gap: 15px; padding: 19px 21px; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: 0 2px 4px #183b2903 }
+.compact .tasks li { padding-block: 9px }
+.tasks div { min-width: 0; overflow-wrap: anywhere; flex: 1; font-weight: 550 }
+.tasks small { display: block; margin-top: 4px; color: var(--muted); font-size: .85rem; font-weight: 400; white-space: pre-wrap }
+.tasks input { appearance: none; cursor: pointer; flex: none; border: 1.6px solid #99b2a7; width: 22px; height: 22px; border-radius: 50%; margin: 0 }
+.tasks input:hover { background: var(--tint); border-color: var(--green) }
+.tasks input:checked { background: var(--green); border-color: var(--green) }
+.tasks input:checked::after { content: ""; display: block; width: 5px; height: 10px; margin: 2px 6px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg) }
+.tag { font-size: .76rem; font-weight: 550; border-radius: 20px; padding: 4px 11px; background: #f9ebce; color: #7b551b }
+[data-label="Work"] { background: #e7ecfa; color: #395590 }
+[data-label="Ideas"] { background: #f0e9fb; color: #714497 }
+.empty { padding: 40px; text-align: center; color: var(--muted); border: 1px dashed #bdcec2; border-radius: 16px }
+body:has(.layer) { overflow: hidden }
+.layer { position: fixed; inset: 0; display: grid; place-items: center; background: #0f302640; padding: 16px }
+[role=dialog], dialog { color: inherit; background: white; border: none; box-shadow: 0 16px 80px #102e261a; border-radius: 22px; width: min(460px, 100%); max-height: 100%; overflow: auto; padding: 24px; overscroll-behavior: contain }
+[role=dialog] header { margin: -6px -6px 24px }
+[role=dialog] header button { border: none; padding: 10px }
+[role=dialog]:focus { outline: none }
+dialog::backdrop { background: #0f302660 }
+dialog p { margin: 12px 0 6px }
+label, .content, .content form, .choices { display: grid; gap: 18px }
+label { font-size: .9rem; font-weight: 600; gap: 6px }
+label input, textarea, select { min-width: 0; width: 100%; border: 1px solid #cddcd1; border-radius: 10px; padding: 11px 13px; font-weight: 400; background: white; font-size: 1rem }
+textarea { resize: vertical }
+.actions { justify-content: end; margin-top: 12px; flex-wrap: wrap }
+.choices { gap: 8px }
+#notice { position: fixed; z-index: 1000; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1b3f33; color: white; padding: 12px 20px; border-radius: 12px; width: max-content; max-width: 90vw }
+@media (max-width: 960px) {
+  .landscape { background-position: right -70px bottom; background-size: auto 85% }
+}
+@media (max-width: 760px) {
+  #app { display: block }
+  aside { position: static; height: auto; background: transparent; padding: 20px 0 0; border: 0; width: 90%; margin: auto }
+  .brand { padding: 0; font-size: 1.25rem; gap: 7px }
+  .brand svg { width: 25px; height: 25px }
+  nav { position: fixed; background: white; border-top: 1px solid var(--line); inset: auto 0 0; padding: 7px 8px max(7px, env(safe-area-inset-bottom)); flex-direction: row; justify-content: space-around; z-index: 1 }
+  nav button, .account { flex: 1; flex-direction: column; gap: 4px; font-size: .73rem; padding: 7px 0; margin: 0 }
+  .name, .account svg { display: none }
+  .avatar { width: 21px; height: 21px; font-size: .6rem }
+  .mobile { display: inline }
+  main { width: 90%; padding: 30px 0 110px }
+  .landscape { margin-top: 22px; padding: 22px 18px 40px; background-size: auto 75%; background-position: right -75px bottom }
+  .landscape h2 { font-size: 1.32rem }
+  .list-head { margin: 22px 0 10px }
+  .tasks li { padding: 16px 13px; gap: 10px }
+  .tasks div { font-size: .92rem }
+  .tag { padding: 3px 9px }
+  .layer { padding: 0; display: block }
+  [role=dialog] { height: 100dvh; width: 100%; border-radius: 0; padding: 20px }
+  .primary { padding: 10px 13px; gap: 6px }
+  #notice { bottom: 90px }
+}
+.layer[inert] { visibility: hidden }
