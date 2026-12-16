@@ -33,6 +33,12 @@ Open [Flowboard](http://127.0.0.1:4173/demo/). The app at / still works on this 
 - **Components** highlights shared pieces in the views that use them.
 - **Live app** runs the same app with temporary data. Switch widths while editing a task, open the label picker, and go Back. Reset to start over.
 
+## Choose a visual direction
+
+Start with the [product design library](docs/product-design/README.md). It includes a project brief, [16 reference views](docs/product-design/comparisons.md) from five brands, [research on purchasing decisions](docs/product-design/evidence.md) and a [storefront guide](docs/product-design/storefront.md). These files come with a main-only copy of the template.
+
+To get started, ask your agent to “Use $product-design to compare current competitors for my product, recommend a visual direction and show how the first screen should change on mobile.” The [skill](.agents/skills/product-design/SKILL.md) uses the same underlying principles across projects. Each project chooses its own look.
+
 ## Make it yours
 
 1. Start with [index.html](index.html). Edit a template and connect it with `data-go` or `data-open`. See [navigation and forms](docs/architecture.md).

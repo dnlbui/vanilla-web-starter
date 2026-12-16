@@ -12,6 +12,7 @@ Start with [CONTEXT.md](CONTEXT.md) for the project boundaries and verification 
 
 | Task | Start here |
 | --- | --- |
+| Design a new product or redesign a site | [product-design](.agents/skills/product-design/SKILL.md) — research competitors and establish a visual direction before implementation |
 | Add a screen | [add-screen](.agents/skills/add-screen/SKILL.md) |
 | Add a modal or form | [add-modal](.agents/skills/add-modal/SKILL.md) |
 | Share a component | [add-component](.agents/skills/add-component/SKILL.md) |
