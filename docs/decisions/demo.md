@@ -13,3 +13,15 @@ The default sync reads both remote tips and can update only demo. It runs after 
 For direct publication, `npm run push:main` runs the same script with `--publish-main`. It requires the current commit to include origin/main. It validates the demo stack against the published history, rebases it onto that commit and uses an atomic push. Only demo has a force-with-lease. A rejected main update also blocks the demo update, and vice versa. If either branch is protected or the server lacks atomic push support, the transaction can fail safely.
 
 Run `npm run test:sync` with Git and Bash to exercise ordinary rebases, atomic publication, unrelated template histories, invalid changes and competing pushes against disposable repositories.
+
+## Check demo after a merge
+
+From a full clone, check the remote branches without switching branches or starting a workflow.
+
+```sh
+git fetch origin
+git rev-list --left-right --count origin/main...origin/demo
+git diff --name-only origin/main origin/demo
+```
+
+The first count is how many commits demo is missing from main. It should be zero. The second counts demo's own commits. Every changed path should start with `demo/`.
