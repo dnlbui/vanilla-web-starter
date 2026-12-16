@@ -4,6 +4,12 @@ Start with one HTML file, native templates, CSS and JavaScript modules. No build
 
 ## Create a project
 
+With the [start-web-project skill](.agents/skills/start-web-project/SKILL.md) available, ask your agent to start a project in plain language or name the skill directly.
+
+> $start-web-project Create a private project called trail-shop for running apparel. Research competitors and recommend a visual direction.
+
+An agent outside this repository can also start with [the skill on GitHub](https://github.com/dnlbui/vanilla-web-starter/blob/main/.agents/skills/start-web-project/SKILL.md). It creates and clones an independent project, checks the demo setup and uses the new project's own design instructions.
+
 Choose **Use this template → Create a new repository** on GitHub. Select **Include all branches** to get the UI explorer. A main-only copy runs the app by itself and should omit the Sync demo workflow if you do not want the explorer.
 
 Alternatively, use the GitHub CLI.

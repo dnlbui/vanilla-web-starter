@@ -1,0 +1,3 @@
+interface:
+  display_name: "Start Web Project"
+  short_description: "Create a new web project from the vanilla starter"

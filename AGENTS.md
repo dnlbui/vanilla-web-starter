@@ -10,12 +10,13 @@ Development tools such as Playwright and CI actions may stay separate. Serving t
 
 Start with [CONTEXT.md](CONTEXT.md) for the project boundaries and verification commands.
 
-When starting a project from this template, follow [first sync](docs/decisions/demo.md#first-sync-in-a-new-project). Use **Include all branches** for the explorer. Verify automatic sync after the first ordinary push or PR merge. Leave Actions settings alone during normal setup.
+If this checkout is already the new project, continue with [first sync](docs/decisions/demo.md#first-sync-in-a-new-project). Leave Actions settings alone during normal setup.
 
 Follow the project's usual push or PR process. For an authorized direct publish that must update both branches together, use `npm run push:main`. It bypasses the need for a later rebase, so it cannot prove automatic sync works.
 
 | Task | Start here |
 | --- | --- |
+| Create a new site or app from the template | [start-web-project](.agents/skills/start-web-project/SKILL.md) |
 | Design a new product or redesign a site | [product-design](.agents/skills/product-design/SKILL.md) — research competitors and establish a visual direction before implementation |
 | Add a screen | [add-screen](.agents/skills/add-screen/SKILL.md) |
 | Add a modal or form | [add-modal](.agents/skills/add-modal/SKILL.md) |
