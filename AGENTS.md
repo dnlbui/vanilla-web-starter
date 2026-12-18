@@ -26,5 +26,6 @@ Follow the project's usual push or PR process. For an authorized direct publish 
 | Review a change | [review-code](.agents/skills/review-code/SKILL.md) |
 | Update guides or generate the map | [update-documentation](.agents/skills/update-documentation/SKILL.md) |
 | Trace navigation and storage | [Architecture](docs/architecture.md) |
+| Work with a React Native host or WebView | [Native bridge, lifecycle and Back](docs/react-native.md) |
 | Change the explorer or its sync | [Demo decision](docs/decisions/demo.md) and demo/CONTEXT.md on demo only |
 | Adjust layout or colors | [Design system](docs/design-system.md) |

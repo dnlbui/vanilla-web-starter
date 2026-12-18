@@ -51,6 +51,8 @@ To get started, ask your agent to “Use $product-design to compare current comp
 2. Replace Grove's controllers, task renderer and persistence in [src/app.js](src/app.js). Update the name, colors and artwork in [styles.css](styles.css), the page title and the title suffix in [src/navigation.js](src/navigation.js).
 3. Adapt the example tests and, on demo, the sample data in `demo/fixtures.js`. No second set of UI templates is needed.
 
+For a React Native host, follow the [WebView guide](docs/react-native.md) to share the same application and coordinate native actions, Back and keyboard behavior. The starter itself runs entirely in the browser.
+
 ## Verify changes
 
 Use Node 20 or newer for the development tools.
