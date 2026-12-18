@@ -14,6 +14,14 @@ For each asynchronous view or action, handle loading, success, errors and empty 
 - Keep existing content visible during background refreshes. For submissions, show progress on the button or beside the form.
 - When the demo explorer is included, preview relevant loading, empty, error and success states in Flowboard using the real components.
 
+## Optional React Native WebView
+
+Default to browser-only and skip native setup, checks and questions. Apply the following rules only when the user, project-specific documentation or an existing host integration confirms that this web app runs or will run inside a React Native WebView. A mobile layout, interest in a future app or the presence of this guide alone does not establish that target.
+
+- For a confirmed target, read the [WebView guide](docs/react-native.md) before designing or changing affected flows. Record the supported hosts in the project's `CONTEXT.md` so future sessions can use that decision.
+- Share the web UI, navigation and form state. Keep the browser usable without a native bridge. Add native capabilities only when needed and keep native packages in the host.
+- Verify the browser path and the affected flows in each available host. Report which checks used a mock and which still need a real host.
+
 ## Task index
 
 Start with [CONTEXT.md](CONTEXT.md) for the project boundaries and verification commands.
@@ -34,7 +42,7 @@ Follow the project's usual push or PR process. For an authorized direct publish 
 | Review a change | [review-code](.agents/skills/review-code/SKILL.md) |
 | Update guides or generate the map | [update-documentation](.agents/skills/update-documentation/SKILL.md) |
 | Trace navigation and storage | [Architecture](docs/architecture.md) |
-| Work with a React Native host or WebView | [Native bridge, lifecycle and Back](docs/react-native.md) |
+| Work with a React Native host or WebView | [When to apply the WebView guide](#optional-react-native-webview) |
 | Change the explorer or its sync | [Demo decision](docs/decisions/demo.md) and demo/CONTEXT.md on demo only |
 | Load content asynchronously | [Loading states](#loading-states) |
 | Adjust layout or colors | [Design system](docs/design-system.md) |

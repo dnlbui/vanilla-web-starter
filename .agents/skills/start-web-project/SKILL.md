@@ -27,6 +27,8 @@ Use `--public` only when requested. The GitHub equivalent is **Use this template
 
 ## Work in the new project
 
+Assume browser-only unless the request or project confirms a [React Native WebView target](../../../AGENTS.md#optional-react-native-webview). For a confirmed target, record the browser and supported hosts in the new project's `CONTEXT.md` and consult its WebView guide before design. Skip native setup and questions for ordinary websites.
+
 1. Enter the new checkout. Verify the root and, for GitHub projects, confirm that `origin` points to the intended owner and repository. Read the new project's `AGENTS.md` and `CONTEXT.md`. Continue here if those instructions point back to this skill.
 2. For GitHub projects, follow `docs/decisions/demo.md` for the first sync. Confirm both remote branches, check for an automatic run and verify that demo includes main with changes limited to `demo/`. Recheck after the first authorized ordinary push or merge. Keep GitHub Actions enabled. Avoid test-only pushes, manual dispatches and permission changes during setup.
 3. For design or implementation, use the new checkout's `.agents/skills/product-design/SKILL.md`. Research current competitors, recommend a visual direction and record project decisions before building. Respect setup-only requests.
