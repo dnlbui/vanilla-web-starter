@@ -4,24 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>UI preview</title>
+  <base href="../">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <script type="module">
-    import { start } from '../src/app.js';
-    import { fixture, memory, source } from './fixtures.js';
+    import { start } from './src/app.js';
+    import { memory, source } from './demo/fixtures.js';
+    import { scenarios } from './demo/scenarios.js';
 
     const settings = window.frameElement?.settings ?? {};
     const html = await source();
     // Static previews must not take keyboard focus from the board.
     document.body.inert = Boolean(settings.preview);
     document.body.replaceChildren(...html.body.childNodes);
+    const scenario = scenarios[settings.scenario ?? Object.keys(scenarios)[0]];
     const store = memory();
-    start({ initial: fixture(settings.empty), preview: settings.preview, storage: () => store });
+    scenario.prepare?.();
+    start({ initial: structuredClone(scenario.initial), preview: settings.preview, storage: () => store });
     if (settings.component) {
-      const target = document.querySelector('.layer:last-child header') ??
-        document.querySelector('[data-component-id="' + CSS.escape(settings.component) + '"]');
+      const view = document.querySelector('.layer:last-child') || document.querySelector('#app');
+      const selector = '[data-component-id="' + CSS.escape(settings.component) + '"]';
+      // The shared panel's root is a full-screen backdrop. Outline its visible header.
+      const target = view.matches(selector)
+        ? view.querySelector('[role="dialog"] > header') || view
+        : view.querySelector(selector);
       if (target) {
         target.style.outline = '4px solid #456bff';
         target.style.outlineOffset = '-4px';

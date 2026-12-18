@@ -1,5 +1,6 @@
 import { catalog } from '../src/views.js';
 import { source } from './fixtures.js';
+import { scenarios } from './scenarios.js';
 
 const $ = selector => document.querySelector(selector);
 const viewport = $('#viewport');
@@ -7,21 +8,21 @@ const world = $('#world');
 const panes = $('#panes');
 const trace = $('#trace');
 const lines = $('#lines > g');
-const sizes = { mobile: [390, 790], desktop: [1140, 780] };
+const scenarioPicker = $('#sample');
+const sizes = { mobile: [390, 844], desktop: [1440, 900] };
 let tab = 'flow';
 let device = 'desktop';
 let graph;
-let cards = new Map();
+const cards = new Map();
 let scale = 1;
 let x = 0, y = 0;
 let width, height;
 let drag;
-let hovered;
 
 function frame(preview, size, title, component) {
   const iframe = document.createElement('iframe');
   iframe.title = title;
-  iframe.settings = { preview, component, empty: $('#sample').value === 'empty' };
+  iframe.settings = { preview, component, scenario: scenarioPicker.value };
   iframe.src = './preview.html';
   [iframe.width, iframe.height] = sizes[size];
   if (preview) iframe.inert = true;
@@ -63,34 +64,141 @@ function setupPaths() {
   });
 }
 
-function highlight(nodeId) {
-  hovered = nodeId;
-  const neighbors = new Set();
-  const pinned = graph.edges[trace.value];
-  for (const link of lines.children) {
-    const { from, to, index } = link.dataset;
-    const connected = from === nodeId || to === nodeId;
-    const active = nodeId ? connected : index === trace.value;
-    link.classList.toggle('selected', active);
-    link.classList.toggle('muted', Boolean(nodeId || pinned) && !active);
-    if (connected) neighbors.add(from === nodeId ? to : from);
-  }
-  for (const [id, { button }] of cards) {
-    button.classList.toggle('endpoint', !nodeId && (id === pinned?.from || id === pinned?.to));
-    button.classList.toggle('muted', Boolean(nodeId) && id !== nodeId);
-    button.classList.toggle('neighbor', neighbors.has(id));
-    button.classList.toggle('hovered', id === nodeId);
-  }
-}
-
 function selectPath(index) {
   trace.value = index;
+  const pinned = graph.edges[index];
   const selected = lines.querySelector(`[data-index="${index}"]`);
   if (selected) lines.append(selected); // Paint this path above crossings.
   const color = selected?.style.color || '';
   trace.style.color = color;
   world.style.setProperty('--trace', color);
-  highlight();
+  for (const link of lines.children) {
+    link.classList.toggle('selected', link === selected);
+    link.classList.toggle('muted', Boolean(pinned) && link !== selected);
+  }
+  for (const [id, { node }] of cards) {
+    node.classList.toggle('endpoint', id === pinned?.from || id === pinned?.to);
+  }
+}
+
+// Only Flow lets you scroll previews and select their navigation controls.
+class FlowPreview {
+  routes = new Map();
+
+  // The SVG hit area can cross an iframe. Scroll the preview underneath it.
+  static underLine(event) {
+    if (!event.target.closest('#lines')) return;
+    const frame = document.elementsFromPoint(event.clientX, event.clientY)
+      .find(el => el.matches('.node iframe'));
+    if (frame) return cards.get(frame.parentElement.dataset.id);
+  }
+
+  constructor(node, frame) {
+    this.node = node;
+    this.frame = frame;
+    this.x = node.offsetLeft;
+    this.y = node.offsetTop + frame.offsetTop;
+    frame.addEventListener('ready', () => this.connect(), { once: true });
+  }
+
+  connect() {
+    const doc = this.frame.contentDocument;
+    const view = doc.querySelector('.layer:last-child') || doc.querySelector('#app');
+    this.dialog = view.querySelector('[role="dialog"]');
+    this.scroller = this.dialog || doc.scrollingElement;
+    this.frame.inert = false;
+    doc.body.inert = false;
+    doc.documentElement.style.overscrollBehavior = 'contain';
+    doc.documentElement.style.userSelect = 'none';
+
+    // Tracing must never follow a link, submit a form, or fire an app action.
+    doc.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const control = event.target.closest('[data-go], [data-open]');
+      if (!control) return;
+      const route = this.routes.get(control.dataset.open || control.dataset.go);
+      const index = route?.controls.indexOf(control) ?? -1;
+      if (index < 0) return;
+      if (index > 0) {
+        // When several buttons open the same view, follow the one just selected.
+        route.controls.splice(index, 1);
+        route.controls.unshift(control);
+        this.updatePaths();
+      }
+      route.toggle();
+    }, true);
+    doc.addEventListener('keydown', event => {
+      if (event.key === 'Escape') selectPath('');
+    });
+    doc.ondragstart = event => event.preventDefault();
+    this.enableDrag(doc);
+
+    // A late image or a scrolling dialog can move a link without moving the board.
+    const update = () => this.updatePaths();
+    doc.addEventListener('scroll', update, true);
+    doc.addEventListener('load', update, true);
+    const resize = new doc.defaultView.ResizeObserver(update);
+    resize.observe(this.dialog || view);
+
+    // A project can render its controls after the first paint.
+    const refresh = () => this.collectControls(view);
+    const changes = new doc.defaultView.MutationObserver(refresh);
+    changes.observe(view, { childList: true, subtree: true });
+    refresh();
+  }
+
+  collectControls(view) {
+    for (const route of this.routes.values()) route.controls.length = 0;
+    const selectors = 'button, input, select, textarea, a, [contenteditable], [data-open], [data-go]';
+    for (const control of view.querySelectorAll(selectors)) {
+      const route = this.routes.get(control.dataset.open || control.dataset.go);
+      if (route) route.controls.push(control);
+      else control.inert = true;
+    }
+    this.updatePaths();
+  }
+
+  // Move the existing SVG paths so their selection and animation survive scrolling.
+  updatePaths() {
+    const { clientWidth: width, clientHeight: height } = this.frame;
+    const bounds = this.dialog?.getBoundingClientRect();
+    const top = bounds?.top ?? 0;
+    const bottom = bounds?.bottom ?? height;
+    for (const { controls, right, place } of this.routes.values()) {
+      const rects = controls.map(control => control.getBoundingClientRect()).filter(r => r.width && r.height);
+      const anchor = rects.find(r => r.top >= top && r.bottom <= bottom);
+      if (anchor) {
+        place(this.x + (right ? anchor.right : anchor.left), this.y + anchor.top + anchor.height / 2);
+        continue;
+      }
+      // Programmatic data-links have no control. Keep those at the midpoint.
+      let y = height / 2;
+      if (rects.length) y = rects.every(r => r.top < top) ? top + 12 : bottom - 12;
+      place(this.x + (right ? width : 0), this.y + y);
+    }
+  }
+
+  enableDrag(doc) {
+    const scroller = this.scroller;
+    let start;
+    doc.onpointerdown = event => {
+      if (event.pointerType !== 'mouse' || event.button !== 0 || scroller.scrollHeight <= scroller.clientHeight) return;
+      start = { y: event.clientY, top: scroller.scrollTop };
+    };
+    doc.onpointermove = event => {
+      if (!start || !(event.buttons & 1)) return;
+      const dy = event.clientY - start.y;
+      if (Math.abs(dy) < 4 && !scroller.hasPointerCapture(event.pointerId)) return;
+      scroller.setPointerCapture(event.pointerId);
+      scroller.style.cursor = 'grabbing';
+      scroller.scrollTop = start.top - dy;
+    };
+    doc.onpointerup = doc.onpointercancel = () => {
+      start = null;
+      scroller.style.cursor = '';
+    };
+  }
 }
 
 function drawLines() {
@@ -99,14 +207,8 @@ function drawLines() {
   lines.replaceChildren();
   for (const [index, { from, to }] of graph.edges.entries()) {
     const a = cards.get(from), b = cards.get(to);
-    const doc = a.frame.contentDocument;
-    const active = doc?.querySelector('.layer:last-child') || doc?.querySelector('#app');
-    const dest = CSS.escape(to);
-    const anchor = active?.querySelector(`[data-go="${dest}"],[data-open="${dest}"]`)?.getBoundingClientRect();
     const forward = b.x > a.x;
     const right = b.x >= a.x;
-    const sx = a.x + (anchor ? (right ? anchor.right : anchor.left) : right ? w : 0);
-    const sy = a.y + (anchor ? anchor.top + anchor.height / 2 : h / 2);
     const tx = b.x + (forward ? -10 : w + 10);
     const ty = b.y + h * (forward ? .48 : .72);
     const lane = graph.edges.filter(edge => edge.from === from).findIndex(edge => edge.to === to);
@@ -117,25 +219,28 @@ function drawLines() {
     const title = document.createElementNS(lines.namespaceURI, 'title');
     title.textContent = trace.options[index + 1].text;
     const line = document.createElementNS(lines.namespaceURI, 'path');
-    line.setAttribute('d', `M${sx} ${sy} H${bend} V${ty} H${tx}`);
     const hit = line.cloneNode();
     hit.classList.add('hit');
     line.classList.add('track');
     line.setAttribute('marker-end', `url(#arrow-${index})`);
     const dot = document.createElementNS(lines.namespaceURI, 'circle');
-    dot.setAttribute('cx', sx);
-    dot.setAttribute('cy', sy);
+    const toggle = () => selectPath(trace.value === link.dataset.index ? '' : link.dataset.index);
+    const place = (sx, sy) => {
+      const route = `M${sx} ${sy} H${bend} V${ty} H${tx}`;
+      line.setAttribute('d', route);
+      hit.setAttribute('d', route);
+      dot.setAttribute('cx', sx);
+      dot.setAttribute('cy', sy);
+    };
+    a.routes.set(to, { controls: [], right, place, toggle });
     link.append(title, hit, line, dot);
-    link.onclick = () => selectPath(trace.value === link.dataset.index ? '' : link.dataset.index);
+    link.onclick = toggle;
     lines.append(link);
   }
-  const pinned = lines.querySelector(`[data-index="${trace.value}"]`);
-  if (pinned) lines.append(pinned);
-  highlight(hovered);
+  selectPath(trace.value);
 }
 
 function diagram() {
-  hovered = undefined;
   world.querySelectorAll('.node').forEach(node => node.remove());
   cards.clear();
   const columns = [];
@@ -147,9 +252,9 @@ function diagram() {
   height = Math.max(...columns.map(col => col.length)) * row - 106;
   columns.forEach((col, column) => col.forEach(({ id, path }, i) => {
     const node = graph.nodes.find(node => node.id === id);
-    const button = document.createElement('button');
-    button.className = 'node';
-    button.dataset.id = id;
+    const card = document.createElement('section');
+    card.className = 'node';
+    card.dataset.id = id;
     const label = document.createElement('span');
     if (device === 'desktop') label.style.fontSize = '38px';
     label.textContent = node.title;
@@ -157,15 +262,13 @@ function diagram() {
     type.textContent = node.kind;
     label.append(type);
     const preview = frame(path, device, node.title);
-    preview.addEventListener('ready', drawLines);
     const left = column * (w + gap);
     const top = (height + 106 - col.length * row) / 2 + i * row;
-    button.style.left = left + 'px';
-    button.style.top = top + 'px';
-    button.append(label, preview);
-    button.onclick = () => switchTab('compare', id);
-    world.append(button);
-    cards.set(id, { button, frame: preview, x: left, y: top + preview.offsetTop });
+    card.style.left = left + 'px';
+    card.style.top = top + 'px';
+    card.append(label, preview);
+    world.append(card);
+    cards.set(id, new FlowPreview(card, preview));
   }));
   drawLines();
   fit();
@@ -200,7 +303,7 @@ function choices(entries, selected) {
   return select;
 }
 
-function pane(id, size, component) {
+function pane(size, component) {
   const box = document.createElement('section');
   box.className = 'pane';
   const holder = document.createElement('div');
@@ -209,7 +312,7 @@ function pane(id, size, component) {
   options.className = 'pane-head';
   const nodes = graph.nodes.filter(node => !component || node.uses.includes(component));
   if (!nodes.length) return;
-  const views = choices(nodes.map(n => [n.id, n.title]), id || nodes[0].id);
+  const views = choices(nodes.map(n => [n.id, n.title]), nodes[0].id);
   const devices = choices([['mobile', 'Mobile'], ['desktop', 'Desktop']], size);
   views.setAttribute('aria-label', 'View');
   devices.setAttribute('aria-label', 'Viewport');
@@ -239,7 +342,7 @@ function resizePanes() {
   }
 }
 
-function switchTab(next, id) {
+function switchTab(next) {
   tab = next;
   const flow = tab === 'flow', live = tab === 'live', inspect = tab === 'components';
   for (const button of document.querySelectorAll('[data-tab]')) button.setAttribute('aria-pressed', button.dataset.tab === tab);
@@ -249,7 +352,7 @@ function switchTab(next, id) {
   $('#part').hidden = !inspect;
   $('#reset').hidden = !live;
   $('#summary').textContent = {
-    flow: graph.nodes.length + ' views · ' + graph.edges.length + ' links · Hover a view or select a line',
+    flow: graph.nodes.length + ' views · ' + graph.edges.length + ' links · Scroll a preview · Select a line or its starting control',
     compare: 'Compare views and layouts', live: 'Temporary data · Reset to start again',
     components: 'Shared components in context',
   }[tab];
@@ -260,11 +363,11 @@ function switchTab(next, id) {
   else {
     world.querySelectorAll('.node').forEach(node => node.remove());
     cards.clear();
-    if (live) pane(null, device);
+    if (live) pane(device);
     else {
       const part = inspect ? $('#component').value : null;
-      pane(id, 'desktop', part);
-      pane(id, 'mobile', part);
+      pane('desktop', part);
+      pane('mobile', part);
     }
   }
 }
@@ -279,28 +382,30 @@ viewport.addEventListener('pointerup', event => {
 
 viewport.onwheel = event => {
   event.preventDefault();
+  const scroller = FlowPreview.underLine(event)?.scroller;
+  if (scroller) {
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scroller.clientHeight : 1;
+    scroller.scrollTop += event.deltaY * unit;
+    return;
+  }
   const rect = viewport.getBoundingClientRect();
   zoom(Math.exp(-event.deltaY * .0015), event.clientX - rect.left, event.clientY - rect.top);
 };
 viewport.onpointerdown = event => {
-  drag = { startX: event.clientX, startY: event.clientY, x, y };
+  const scroller = FlowPreview.underLine(event)?.scroller;
+  drag = { startX: event.clientX, startY: event.clientY, x, y, scroller, top: scroller?.scrollTop };
+  event.target.setPointerCapture(event.pointerId);
 };
-viewport.onpointerleave = () => highlight();
 viewport.onpointermove = event => {
-  if (!event.buttons && event.pointerType !== 'touch') {
-    // An SVG hit area can cross a preview. Keep tracing the view underneath it.
-    const node = event.target.closest('#lines')
-      ? document.elementsFromPoint(event.clientX, event.clientY).find(el => el.matches('.node'))
-      : event.target.closest('.node');
-    const id = node?.dataset.id;
-    if (id !== hovered) highlight(id);
-  }
   if (!drag || !event.buttons) return;
   const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
   if (Math.hypot(dx, dy) < 5) return;
-  if (hovered) highlight();
   viewport.setPointerCapture(event.pointerId);
   viewport.classList.add('dragging');
+  if (drag.scroller) {
+    drag.scroller.scrollTop = drag.top - dy / scale;
+    return;
+  }
   x = drag.x + dx;
   y = drag.y + dy;
   position();
@@ -312,7 +417,16 @@ viewport.onpointerup = viewport.onpointercancel = () => {
 $('#minus').onclick = () => zoom(.8);
 $('#plus').onclick = () => zoom(1.25);
 $('#fit').onclick = fit;
-$('#reset').onclick = $('#sample').onchange = $('#component').onchange = () => switchTab(tab);
+$('#reset').onclick = () => {
+  scenarioPicker.selectedIndex = 0;
+  switchTab(tab);
+};
+$('#component').onchange = () => switchTab(tab);
+scenarioPicker.onchange = () => {
+  if (tab === 'flow' || tab === 'live') return switchTab(tab);
+  // Retain each pane's chosen view and viewport when switching scenarios.
+  for (const view of panes.querySelectorAll('[aria-label="View"]')) view.onchange();
+};
 for (const button of document.querySelectorAll('[data-tab]')) button.onclick = () => switchTab(button.dataset.tab);
 for (const button of document.querySelectorAll('[data-size]')) button.onclick = () => {
   device = button.dataset.size;
@@ -326,6 +440,16 @@ for (const button of document.querySelectorAll('[data-size]')) button.onclick = 
 window.addEventListener('resize', () => tab === 'flow' ? fit() : resizePanes());
 
 try {
+  for (const [id, scenario] of Object.entries(scenarios)) {
+    if (!id || typeof scenario?.label !== 'string' || !scenario.label.trim() || !Object.hasOwn(scenario, 'initial')) {
+      throw Error('Check the ID, label and initial data for scenario ' + id);
+    }
+    if (scenario.prepare !== undefined && typeof scenario.prepare !== 'function') {
+      throw Error('Expected a prepare function for scenario ' + id);
+    }
+    scenarioPicker.add(new Option(scenario.label, id));
+  }
+  if (!scenarioPicker.length) throw Error('Add at least one scenario in demo/scenarios.js');
   const html = await source();
   document.body.append(...html.querySelectorAll('template'));
   graph = catalog();

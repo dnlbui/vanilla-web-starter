@@ -16,14 +16,18 @@ test('the diagram follows the production catalog and renders real templates', as
   await page.getByLabel('Zoom in').click();
   await expect(page.locator('output')).not.toHaveText(previous);
   await page.locator('#fit').click();
-  await page.locator('[data-id=compose]').click();
+  await page.getByRole('button', { name: 'Compare' }).click();
   await expect(page.locator('.pane iframe')).toHaveCount(2);
+  for (const view of await page.getByLabel('View', { exact: true }).all()) await view.selectOption('compose');
   for (const pane of await page.locator('.pane iframe').all()) {
     await expect(pane.contentFrame().getByLabel('Task name')).toBeVisible();
   }
   await page.getByRole('button', { name: 'Components' }).click();
   await page.locator('#component').selectOption('list');
-  await expect(page.frameLocator('.pane iframe').first().locator('.tasks')).toHaveCount(1);
+  const first = page.frameLocator('.pane iframe').first();
+  await expect(first.locator('[data-component-id="list"]')).toHaveCSS('outline-width', '4px');
+  await page.locator('#component').selectOption('panel');
+  await expect(first.locator('[role=dialog] > header')).toHaveCSS('outline-width', '4px');
 });
 
 test('demo preserves form across viewport switch, submits and resets without touching storage', async ({ page }) => {
@@ -42,6 +46,9 @@ test('demo preserves form across viewport switch, submits and resets without tou
   await expect(app.getByText('Only in demo')).toHaveCount(0);
   await page.locator('#sample').selectOption('empty');
   await expect(app.getByText('No tasks here yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Reset demo' }).click();
+  await expect(page.locator('#sample')).toHaveValue('sample');
+  await expect(app.getByText('Review the launch plan')).toBeVisible();
 });
 
 test('click a colored path to trace its direction and isolate both endpoints', async ({ page }) => {
@@ -81,36 +88,102 @@ test('click a colored path to trace its direction and isolate both endpoints', a
   await expect(page.locator('#lines .muted')).toHaveCount(0);
 });
 
-test('hover traces incoming and outgoing links, then restores the pinned path', async ({ page }) => {
+test('a modal control traces its nested dialog without opening it or editing the draft', async ({ page }) => {
   await page.goto('/demo/');
-  const paths = page.locator('#lines [data-from]');
-  const animated = () => paths.evaluateAll(links => links
-    .filter(link => getComputedStyle(link.querySelector('.track')).animationName === 'flow')
-    .map(link => link.dataset.from + ' → ' + link.dataset.to).sort());
-  const profile = page.locator('.node[data-id="profile"]');
-  const tasks = page.locator('.node[data-id="tasks"]');
-  const labels = page.locator('.node[data-id="labels"]');
-  await profile.hover();
-  await expect.poll(animated).toEqual(['completed → profile', 'profile → preferences', 'tasks → profile']);
-  await expect(profile).toHaveCSS('opacity', '1');
-  await expect(labels).toHaveCSS('opacity', '0.2');
-  await expect(page.locator('#lines [data-to="labels"]')).toHaveCSS('opacity', '0.14');
-  await page.mouse.move(5, 5);
-  await expect.poll(animated).toEqual([]);
-  await expect(labels).toHaveCSS('opacity', '1');
+  const compose = page.frameLocator('[data-id=compose] iframe');
+  await expect(compose.locator('body')).toHaveAttribute('data-ready', 'true');
+  await expect(compose.locator('input[name=title]')).toHaveAttribute('inert', '');
+  await compose.getByRole('button', { name: 'Label Personal' }).click();
+  await expect(page.locator('#trace option:checked')).toHaveText('New task → Choose label');
+  await expect(compose.getByRole('dialog')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#trace')).toHaveValue('');
+});
 
-  const picker = page.getByLabel('Trace a path');
-  await picker.selectOption({ label: 'New task → Choose label' });
-  await page.getByRole('button', { name: 'Mobile' }).click();
-  await tasks.hover();
-  await expect.poll(animated).toEqual(['completed → tasks', 'tasks → completed', 'tasks → compose', 'tasks → profile']);
-  await expect(picker.locator('option:checked')).toHaveText('New task → Choose label');
-  await page.mouse.move(5, 5);
-  await expect.poll(animated).toEqual(['compose → labels']);
-  await expect(labels).toHaveCSS('opacity', '1');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await profile.hover();
-  await expect.poll(animated).toEqual([]);
-  await expect(page.locator('#lines [data-to="preferences"]')).toHaveCSS('opacity', '1');
-  await expect(labels).toHaveCSS('opacity', '0.2');
+test('simulated states keep both Compare choices and viewport sizes', async ({ page }) => {
+  await page.goto('/demo/');
+  await page.getByRole('button', { name: 'Compare' }).click();
+  const views = page.getByLabel('View', { exact: true });
+  const sizes = page.getByLabel('Viewport', { exact: true });
+  await views.first().selectOption('completed');
+  await sizes.first().selectOption('mobile');
+  await sizes.last().selectOption('desktop');
+  const panes = page.locator('.pane iframe');
+  const tasks = panes.last().contentFrame();
+  const completed = panes.first().contentFrame();
+  for (const [key, message] of [
+    ['loading', 'Loading tasks…'],
+    ['error', 'Couldn’t load tasks. Try again later.'],
+    ['success', 'All tasks completed.'],
+  ]) {
+    await page.getByLabel('Simulate state').selectOption(key);
+    await expect(tasks.getByText(message)).toBeVisible();
+    await expect(completed.getByRole('heading', { name: 'Completed' })).toBeVisible();
+    await expect(panes.first()).toHaveAttribute('width', '390');
+    await expect(panes.last()).toHaveAttribute('width', '1440');
+  }
+  await expect(completed.locator('.tasks li')).toHaveCount(6);
+  await expect(tasks.locator('[data-progress]')).toHaveText('6 of 6 complete');
+});
+
+test('a project can replace all preset IDs, labels, data and the reset default in one module', async ({ page }) => {
+  await page.route('**/demo/scenarios.js', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `export const scenarios = {
+      quiet: { label: 'Quiet day', initial: { name: 'Alex', density: 'compact', tasks: [] } },
+      busy: { label: 'Busy day', initial: { name: 'Kim', density: 'normal', tasks: [
+        { title: 'Read a book', label: 'Personal', done: false }
+      ] } },
+    };`,
+  }));
+  await page.goto('/demo/');
+  const picker = page.getByLabel('Simulate state');
+  await expect(picker.locator('option')).toHaveText(['Quiet day', 'Busy day']);
+  const tasks = page.frameLocator('[data-id=tasks] iframe');
+  await expect(tasks.locator('.name')).toHaveText('Alex');
+  await picker.selectOption('busy');
+  await expect(tasks.getByText('Read a book')).toBeVisible();
+  await page.getByRole('button', { name: 'Live app' }).click();
+  const app = page.frameLocator('.pane iframe');
+  await app.getByRole('checkbox', { name: 'Read a book' }).click();
+  await expect(app.locator('[data-progress]')).toHaveText('1 of 1 complete');
+  await page.getByRole('button', { name: 'Reset demo' }).click();
+  await expect(picker).toHaveValue('quiet');
+  await expect(app.locator('.name')).toHaveText('Alex');
+  await picker.selectOption('busy');
+  await expect(app.getByRole('checkbox', { name: 'Read a book' })).not.toBeChecked();
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+});
+
+test('a component in the top dialog is outlined and loads app-relative images', async ({ page }) => {
+  await page.route('**/index.html', async route => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace('<div class="choices">', `
+      <div data-include="badge"></div><div class="choices">`);
+    await route.fulfill({ response, body: html.replace('</body>', `
+      <template id="badge" data-component="Badge"><img src="./hills.svg" alt="Hills"></template></body>`) });
+  });
+  await page.goto('/demo/');
+  await page.getByRole('button', { name: 'Components' }).click();
+  await page.locator('#component').selectOption('badge');
+  const first = page.frameLocator('.pane iframe').first();
+  const image = first.locator('.layer:last-child [data-component-id=badge]');
+  await expect(image).toHaveCSS('outline-width', '4px');
+  await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(first.locator('.layer:last-child header')).not.toHaveAttribute('style', /outline/);
+});
+
+test('Flow follows replacement controls after an app redraw and keeps new fields read-only', async ({ page }) => {
+  await page.goto('/demo/');
+  const tasks = page.frameLocator('[data-id=tasks] iframe');
+  await expect(tasks.locator('body')).toHaveAttribute('data-ready', 'true');
+  await tasks.locator('[data-open=compose]').evaluate(button => {
+    const replacement = button.cloneNode(true);
+    replacement.textContent = 'Create another';
+    button.replaceWith(replacement, document.createElement('input'));
+  });
+  await expect(tasks.locator('header input')).toHaveAttribute('inert', '');
+  await tasks.getByRole('button', { name: 'Create another' }).click();
+  await expect(page.locator('#trace option:checked')).toHaveText('My tasks → New task');
+  await expect(tasks.getByRole('dialog')).toHaveCount(0);
 });
