@@ -38,7 +38,9 @@ Check the run history in **Actions → Sync demo** or use the following read-onl
 gh run list --workflow sync-demo.yml --limit 10 --json event,headSha,status,conclusion,url
 ```
 
-Match a `push` to the main commit or a `pull_request` to the merged PR. A second job may say **Already current**. A `schedule` run shows the timer fired. A `workflow_dispatch` run only verifies manual execution.
+Match a `push` to the main commit or a `pull_request` to the merged PR. A second job may say **Already current**. A `workflow_dispatch` run only verifies manual execution.
+
+For a `schedule` event, check the job result. All repositories run the 00:12 UTC backup. Public repositories also run the other quarter-hour checks. In private copies those extra events appear as **Skipped** because [GitHub evaluates the job condition before assigning a runner](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#determining-when-to-use-contexts). Only eligible jobs enter the sync queue.
 
 ## If automatic sync is missing
 

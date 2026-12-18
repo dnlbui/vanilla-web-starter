@@ -91,7 +91,7 @@ The browser suite starts its own local server. The map command writes **test-res
 
 **Merges and ordinary pushes.** [Sync demo](.github/workflows/sync-demo.yml) listens for pushes to main and separately for pull requests merged into main. Both events can arrive for one merge. The jobs run one at a time and exit without pushing if demo is current. [Check whether demo includes the merge](docs/decisions/demo.md#check-demo-after-a-merge).
 
-The recovery schedule checks at minutes 12, 27, 42 and 57 of each hour. [GitHub can delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), so recovery can take longer than 15 minutes. Private copies should budget for scheduled Actions runs.
+**Backup sync.** Private copies check once a day at 00:12 UTC. Public repositories check every 15 minutes. The workflow uses the repository's visibility automatically. [GitHub can delay scheduled jobs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 
 Both paths verify that the complete demo folder survives the rebase. A conflict, a merge in the demo stack or a demo commit that edits a shared file stops publication. Inspect the failed run and resolve the issue. The next sync checks the latest remote tips.
 

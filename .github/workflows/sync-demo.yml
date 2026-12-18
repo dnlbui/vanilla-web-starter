@@ -7,19 +7,24 @@ on:
     branches: [main]
     types: [closed]
   workflow_dispatch:
-  # Catch missed pushes without relying on another push. Avoid the hour boundary.
   schedule:
-    - cron: '12,27,42,57 * * * *'
-concurrency:
-  group: sync-demo
-  cancel-in-progress: false
+    # Daily backup for every repo. Keep this cron in sync with the job condition.
+    - cron: '12 0 * * *'
+    # The remaining quarter-hour checks are for public repos only.
+    - cron: '12 1-23 * * *'
+    - cron: '27,42,57 * * * *'
 permissions:
   contents: write
 jobs:
   sync:
     if: >-
       github.ref == 'refs/heads/main' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.merged == true)
+      (github.event_name != 'pull_request' || github.event.pull_request.merged == true) &&
+      (github.event_name != 'schedule' || github.event.schedule == '12 0 * * *' ||
+       github.event.repository.visibility == 'public')
+    concurrency:
+      group: sync-demo
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
