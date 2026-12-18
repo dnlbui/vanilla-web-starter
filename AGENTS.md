@@ -6,6 +6,14 @@ Keep both the app and demo dependency-free at runtime unless the user explicitly
 
 Development tools such as Playwright and CI actions may stay separate. Serving the repository with a static HTTP server must remain enough to run the app and demo without installing packages or building assets.
 
+## Loading states
+
+For each asynchronous view or action, handle loading, success, errors and empty results where applicable.
+
+- Render static content, local data and fast responses immediately. For a first load with a predictable layout, reuse the [existing skeleton pattern](docs/design-system.md#skeleton-loading) if the request is still pending after 180 ms. Match the final dimensions on desktop and mobile, respect reduced motion and show results as soon as they arrive.
+- Keep existing content visible during background refreshes. For submissions, show progress on the button or beside the form.
+- When the demo explorer is included, preview relevant loading, empty, error and success states in Flowboard using the real components.
+
 ## Task index
 
 Start with [CONTEXT.md](CONTEXT.md) for the project boundaries and verification commands.
@@ -28,5 +36,5 @@ Follow the project's usual push or PR process. For an authorized direct publish 
 | Trace navigation and storage | [Architecture](docs/architecture.md) |
 | Work with a React Native host or WebView | [Native bridge, lifecycle and Back](docs/react-native.md) |
 | Change the explorer or its sync | [Demo decision](docs/decisions/demo.md) and demo/CONTEXT.md on demo only |
-| Load content asynchronously | [Skeletons, errors and empty states](docs/design-system.md#skeleton-loading) |
+| Load content asynchronously | [Loading states](#loading-states) |
 | Adjust layout or colors | [Design system](docs/design-system.md) |
