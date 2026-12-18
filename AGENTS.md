@@ -1,5 +1,11 @@
 # Vanilla web starter
 
+## Starting a new project
+
+For new web projects, follow [start-web-project](.agents/skills/start-web-project/SKILL.md) by default. The starter URL or repository name and a description of what to build are enough. Read the linked files directly if skills are not installed.
+
+Begin with the bundled [grill-me interview](.agents/skills/grill-me/SKILL.md) before setup. Ask one question at a time with a recommendation and a brief reason, then wait for the answer. Skip discovery for setup-only work, an explicit opt-out or routine edits to an existing project.
+
 ## Runtime dependencies
 
 Keep both the app and demo dependency-free at runtime unless the user explicitly requests a specific exception. Use native HTML, CSS, JavaScript, browser APIs and project-owned files. This also applies to code copied or vendored from other repositories, CDN scripts, external fonts, and packages bundled into the app. Ask before adding a runtime dependency if the request is unclear.
@@ -25,8 +31,6 @@ Default to browser-only and skip native setup, checks and questions. Apply the f
 ## Task index
 
 Start with [CONTEXT.md](CONTEXT.md) for the project boundaries and verification commands.
-
-For a new web product, use [start-web-project](.agents/skills/start-web-project/SKILL.md). It starts with the bundled [grill-me interview](.agents/skills/grill-me/SKILL.md). Ask one question with a recommendation and a brief reason, then wait for the answer. Skip the interview for setup-only work or an explicit opt-out.
 
 If this checkout is already the new project, reuse it and any decisions already made. Continue with [first sync](docs/decisions/demo.md#first-sync-in-a-new-project) as needed. Leave Actions settings alone during normal setup.
 

@@ -1,6 +1,6 @@
 ---
 name: start-web-project
-description: Start a new website, storefront or web app from dnlbui/vanilla-web-starter with a guided product interview. Use by default for new web projects and requests to create or finish setting up a template copy. Skip routine edits in existing apps and requests that specify another starter.
+description: Start a new website, storefront or web app from dnlbui/vanilla-web-starter with a guided product interview. Use by default for new web projects, even if the user gives only the starter URL and what to build. Also use for template setup. Skip routine edits in existing apps and requests that specify another starter.
 ---
 
 # Start a web project

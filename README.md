@@ -6,14 +6,13 @@ Start with one HTML file, native templates, CSS and JavaScript modules. No build
 
 ### Start without installed skills
 
-Paste this into a new chat with an agent that can read public GitHub repositories. Replace “a waitlist site for Trail Shop” with your project.
+Give your agent the repository URL and what you want to build. It needs access to public GitHub files.
 
 ```text
 Use https://github.com/dnlbui/vanilla-web-starter to build a waitlist site for Trail Shop.
-Follow the repo's .agents/skills/start-web-project/SKILL.md and start with the interview.
 ```
 
-The [project instructions](.agents/skills/start-web-project/SKILL.md) begin with the bundled [grill-me interview](.agents/skills/grill-me/SKILL.md). The agent asks one question at a time, recommends an answer, explains why and waits for your reply. Say “skip the interview” to go straight to setup.
+**For agents** — When asked to build a new project with this starter, follow [start-web-project](.agents/skills/start-web-project/SKILL.md). Read the linked files directly if the skills aren't installed. Begin with the bundled [grill-me](.agents/skills/grill-me/SKILL.md) interview before creating or cloning a repository. Ask one question at a time, recommend an answer, explain why and wait for the reply. Skip the interview for setup-only requests or when the user opts out.
 
 For a new GitHub project, the agent defaults to a private repository under your personal account, clones it and checks that `demo` includes `main`.
 
