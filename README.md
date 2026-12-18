@@ -6,7 +6,9 @@ Start with one HTML file, native templates, CSS and JavaScript modules. No build
 
 With the [start-web-project skill](.agents/skills/start-web-project/SKILL.md) available, ask your agent to start a project in plain language or name the skill directly.
 
-> $start-web-project Create a private project called trail-shop for running apparel. Research competitors and recommend a visual direction.
+> $start-web-project Build a running apparel store called Trail Shop.
+
+The starter includes [grill-me](.agents/skills/grill-me/SKILL.md). Before setup, the agent asks one question at a time, recommends an answer, explains why and waits for your reply. You can also use `$grill-me` on its own to explore an idea. Ask for setup only or say “skip the interview” to go straight to setup.
 
 An agent outside this repository can also start with [the skill on GitHub](https://github.com/dnlbui/vanilla-web-starter/blob/main/.agents/skills/start-web-project/SKILL.md). It creates and clones an independent project, checks the demo setup and uses the new project's own design instructions.
 

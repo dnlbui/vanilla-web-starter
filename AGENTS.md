@@ -26,13 +26,16 @@ Default to browser-only and skip native setup, checks and questions. Apply the f
 
 Start with [CONTEXT.md](CONTEXT.md) for the project boundaries and verification commands.
 
-If this checkout is already the new project, continue with [first sync](docs/decisions/demo.md#first-sync-in-a-new-project). Leave Actions settings alone during normal setup.
+For a new web product, use [start-web-project](.agents/skills/start-web-project/SKILL.md). It starts with the bundled [grill-me interview](.agents/skills/grill-me/SKILL.md). Ask one question with a recommendation and a brief reason, then wait for the answer. Skip the interview for setup-only work or an explicit opt-out.
+
+If this checkout is already the new project, reuse it and any decisions already made. Continue with [first sync](docs/decisions/demo.md#first-sync-in-a-new-project) as needed. Leave Actions settings alone during normal setup.
 
 Follow the project's usual push or PR process. For an authorized direct publish that must update both branches together, use `npm run push:main`. It bypasses the need for a later rebase, so it cannot prove automatic sync works.
 
 | Task | Start here |
 | --- | --- |
 | Create a new site or app from the template | [start-web-project](.agents/skills/start-web-project/SKILL.md) |
+| Explore a product idea or challenge assumptions | [grill-me](.agents/skills/grill-me/SKILL.md) |
 | Design a new product or redesign a site | [product-design](.agents/skills/product-design/SKILL.md) — research competitors and establish a visual direction before implementation |
 | Add a screen | [add-screen](.agents/skills/add-screen/SKILL.md) |
 | Add a modal or form | [add-modal](.agents/skills/add-modal/SKILL.md) |

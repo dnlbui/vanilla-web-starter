@@ -1,15 +1,23 @@
 ---
 name: start-web-project
-description: Start a new website, storefront or web app from dnlbui/vanilla-web-starter. Use by default for new web projects, including requests to use the vanilla starter, create a project from the template or finish setting up a new copy. Skip routine work in existing apps and requests that specify another starter.
+description: Start a new website, storefront or web app from dnlbui/vanilla-web-starter with a guided product interview. Use by default for new web projects and requests to create or finish setting up a template copy. Skip routine edits in existing apps and requests that specify another starter.
 ---
 
 # Start a web project
 
 Use `dnlbui/vanilla-web-starter` as the source. All project work belongs in the new project's checkout. Keep the starter and any unrelated working directory untouched.
 
+## Start with discovery
+
+For a new product, automatically read and follow the [bundled $grill-me skill](../grill-me/SKILL.md) before creating or cloning a repository, planning, designing or building. Resolve the link from this skill's real location, including when installed through a symlink. Use that version even if another skill has the same name.
+
+Ask one question at a time, recommend an answer with a brief reason and wait for the user's reply. If the linked skill is unavailable, follow this same format to clarify the audience, primary action, scope, constraints and success criteria.
+
+Carry forward decisions from the conversation or project brief. Skip the interview for setup-only work or when the user asks to skip it. After discovery, continue the original request here without restarting the interview. For discussion only, stop before setup.
+
 ## Choose the destination
 
-- Identify the project's purpose, repository name and destination folder from the request. Ask one focused question with a recommendation if a material choice is missing. Honor requests for discussion, local-only work or a specific owner, visibility or stack.
+- Use the agreed project name and destination. For any missing material choice, ask one question with a recommendation and wait for the answer. Honor requests for local-only work or a specific owner, visibility or stack.
 - For a new GitHub project, default to a private repository under the signed-in personal account. Verify the login with `gh api user --jq .login`. Never infer the owner from an unrelated checkout or use an organization unless requested.
 - If the user already created the intended project from the template, use that checkout or clone that repository and continue with setup. If a name or directory collides with unrelated work, preserve it and choose a new destination with the user.
 
