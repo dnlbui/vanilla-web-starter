@@ -4,13 +4,28 @@ Start with one HTML file, native templates, CSS and JavaScript modules. No build
 
 ## Create a project
 
-With the [start-web-project skill](.agents/skills/start-web-project/SKILL.md) available, ask your agent to start a project in plain language or name the skill directly.
+### Start without installed skills
 
-> $start-web-project Build a running apparel store called Trail Shop.
+Paste this into a new chat with an agent that can read public GitHub repositories. Replace “a waitlist site for Trail Shop” with your project.
 
-The starter includes [grill-me](.agents/skills/grill-me/SKILL.md). Before setup, the agent asks one question at a time, recommends an answer, explains why and waits for your reply. You can also use `$grill-me` on its own to explore an idea. Ask for setup only or say “skip the interview” to go straight to setup.
+```text
+Use https://github.com/dnlbui/vanilla-web-starter to build a waitlist site for Trail Shop.
+Follow the repo's .agents/skills/start-web-project/SKILL.md and start with the interview.
+```
 
-An agent outside this repository can also start with [the skill on GitHub](https://github.com/dnlbui/vanilla-web-starter/blob/main/.agents/skills/start-web-project/SKILL.md). It creates and clones an independent project, checks the demo setup and uses the new project's own design instructions.
+The [project instructions](.agents/skills/start-web-project/SKILL.md) begin with the bundled [grill-me interview](.agents/skills/grill-me/SKILL.md). The agent asks one question at a time, recommends an answer, explains why and waits for your reply. Say “skip the interview” to go straight to setup.
+
+For a new GitHub project, the agent defaults to a private repository under your personal account, clones it and checks that `demo` includes `main`.
+
+### Use the skill directly
+
+If your agent already has access to the skill, use the shorter prompt. You can also use `$grill-me` on its own to explore an idea.
+
+```text
+$start-web-project Build a waitlist site for Trail Shop.
+```
+
+### Manual setup
 
 Choose **Use this template → Create a new repository** on GitHub. Select **Include all branches** to get the UI explorer. A main-only copy runs the app by itself and should omit the Sync demo workflow if you do not want the explorer.
 
