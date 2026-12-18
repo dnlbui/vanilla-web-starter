@@ -83,8 +83,17 @@
           </select>
         </label>
       </div>
+      <div class="loading-tasks" hidden>
+        <p role="status">Loading tasks…</p>
+        <ul class="task-skeleton" aria-hidden="true">
+          <li><span class="skeleton"></span></li>
+          <li><span class="skeleton"></span></li>
+          <li><span class="skeleton"></span></li>
+        </ul>
+      </div>
       <ul class="tasks"></ul>
       <p class="empty" hidden>No tasks here yet.</p>
+      <p class="task-error" role="alert" hidden>Couldn’t load tasks. Try again later.</p>
     </section>
   </template>
 

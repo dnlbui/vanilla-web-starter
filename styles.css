@@ -54,6 +54,9 @@ main { width: min(86%, 880px); margin: 0 auto; padding: clamp(42px, 7vh, 82px) 0
 .landscape { border-radius: 22px; margin-top: 34px; padding: 34px 36px; background: #e4eddf url('./hills.svg') right bottom / auto 100% no-repeat }
 .eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .135em; text-transform: uppercase; color: #466651 }
 .landscape h2 { font-size: clamp(1.4rem, 2.4vw, 1.85rem); margin: 8px 0 16px; letter-spacing: -.045em }
+.landscape h2:empty { min-height: 1.5em }
+.landscape h2.skeleton { width: min(54%, 235px); background: #c3d5c5; clip-path: inset(25% 0 round 6px) }
+progress[aria-hidden=true] { visibility: hidden }
 progress { display: block; border: none; height: 7px; width: min(45%, 245px); border-radius: 99px; overflow: hidden; background: #c3d5c5; accent-color: var(--green) }
 progress::-webkit-progress-bar { background: #c3d5c5 }
 progress::-webkit-progress-value { background: var(--green); border-radius: 99px }
@@ -61,9 +64,9 @@ progress::-moz-progress-bar { background: var(--green) }
 .list-head { margin: 35px 0 14px }
 .filter { display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); font-weight: 400 }
 .filter select { width: auto; padding: 6px; background: transparent; border: none; font-weight: 600; color: var(--ink) }
-.tasks { display: grid; list-style: none; padding: 0; gap: 10px }
-.tasks li { display: flex; align-items: center; gap: 15px; padding: 19px 21px; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: 0 2px 4px #183b2903 }
-.compact .tasks li { padding-block: 9px }
+.tasks, .task-skeleton { display: grid; list-style: none; padding: 0; gap: 10px }
+:is(.tasks, .task-skeleton) li { display: flex; align-items: center; gap: 15px; padding: 19px 21px; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: 0 2px 4px #183b2903 }
+.compact :is(.tasks, .task-skeleton) li { padding-block: 9px }
 .tasks div { min-width: 0; overflow-wrap: anywhere; flex: 1; font-weight: 550 }
 .tasks small { display: block; margin-top: 4px; color: var(--muted); font-size: .85rem; font-weight: 400; white-space: pre-wrap }
 .tasks input { appearance: none; cursor: pointer; flex: none; border: 1.6px solid #99b2a7; width: 22px; height: 22px; border-radius: 50%; margin: 0 }
@@ -73,7 +76,19 @@ progress::-moz-progress-bar { background: var(--green) }
 .tag { font-size: .76rem; font-weight: 550; border-radius: 20px; padding: 4px 11px; background: #f9ebce; color: #7b551b }
 [data-label="Work"] { background: #e7ecfa; color: #395590 }
 [data-label="Ideas"] { background: #f0e9fb; color: #714497 }
-.empty { padding: 40px; text-align: center; color: var(--muted); border: 1px dashed #bdcec2; border-radius: 16px }
+.empty, .task-error { padding: 40px; text-align: center; color: var(--muted); border: 1px dashed #bdcec2; border-radius: 16px }
+.skeleton { display: block; background: var(--line); border-radius: 8px; height: .85em }
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: breathe 1.5s ease-in-out 3 }
+}
+@keyframes breathe { 50% { opacity: .45 } }
+.loading-tasks [role=status] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.task-skeleton li::before, .task-skeleton li::after { content: ""; border-radius: 99px; background: var(--tint) }
+.task-skeleton li::before { width: 22px; height: 22px }
+.task-skeleton li::after { font-size: .76rem; height: calc(1.5em + 8px); width: min(16%, 76px); margin-left: auto }
+.task-skeleton .skeleton { width: 42% }
+.task-skeleton li:nth-child(2) .skeleton { width: 30% }
+.task-skeleton li:nth-child(3) .skeleton { width: 50% }
 body:has(.layer) { overflow: hidden }
 .layer { position: fixed; inset: 0; display: grid; place-items: center; background: #0f302640; padding: 16px }
 [role=dialog], dialog { color: inherit; background: white; border: none; box-shadow: 0 16px 80px #102e261a; border-radius: 22px; width: min(460px, 100%); max-height: 100%; overflow: auto; padding: 24px; overscroll-behavior: contain }
@@ -106,9 +121,10 @@ textarea { resize: vertical }
   .landscape { margin-top: 22px; padding: 22px 18px 40px; background-size: auto 75%; background-position: right -75px bottom }
   .landscape h2 { font-size: 1.32rem }
   .list-head { margin: 22px 0 10px }
-  .tasks li { padding: 16px 13px; gap: 10px }
+  :is(.tasks, .task-skeleton) li { padding: 16px 13px; gap: 10px }
   .tasks div { font-size: .92rem }
   .tag { padding: 3px 9px }
+  .task-skeleton li::after { height: calc(1.5em + 6px) }
   .layer { padding: 0; display: block }
   [role=dialog] { height: 100dvh; width: 100%; border-radius: 0; padding: 20px }
   .primary { padding: 10px 13px; gap: 6px }

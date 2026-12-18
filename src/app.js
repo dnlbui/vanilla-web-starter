@@ -68,17 +68,23 @@ class Preferences extends Modal {
 
 const controllers = { compose: Compose, labels: Labels, profile: Profile, preferences: Preferences };
 
-function drawTasks(data, completed) {
+function drawTasks(data, completed, state) {
+  const busy = state === 'pending' || state === 'loading';
   document.body.classList.toggle('compact', data.density === 'compact');
   document.querySelector('.name').textContent = data.name;
   document.querySelector('.avatar').textContent = data.name.split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
   const done = data.tasks.filter(task => task.done).length;
   if (!completed) {
-    document.querySelector('[data-progress]').textContent = data.tasks.length
-      ? done + ' of ' + data.tasks.length + ' complete' : 'A fresh start';
+    const summary = data.tasks.length ? done + ' of ' + data.tasks.length + ' complete' : 'A fresh start';
+    const heading = document.querySelector('[data-progress]');
+    if (busy) heading.textContent = '';
+    else heading.textContent = state === 'error' ? 'Unavailable' : summary;
+    heading.setAttribute('aria-hidden', busy);
+    heading.classList.toggle('skeleton', state === 'loading');
     const progress = document.querySelector('progress');
     progress.max = data.tasks.length || 1;
     progress.value = done;
+    progress.setAttribute('aria-hidden', !!state);
   }
   const filter = document.querySelector('.filter select').value;
   const list = document.querySelector('.tasks');
@@ -104,8 +110,12 @@ function drawTasks(data, completed) {
     row.append(toggle, title, tag);
     list.append(row);
   });
-  document.querySelector('.list-head h2').textContent = (completed ? 'Finished' : 'To do') + ' (' + list.childElementCount + ')';
-  document.querySelector('.empty').hidden = !!list.childElementCount;
+  const title = completed ? 'Finished' : 'To do';
+  document.querySelector('.list-head h2').textContent = state ? title : title + ' (' + list.childElementCount + ')';
+  document.querySelector('.loading-tasks').hidden = state !== 'loading';
+  document.querySelector('.empty').hidden = !!state || !!list.childElementCount;
+  document.querySelector('.task-error').hidden = state !== 'error';
+  list.setAttribute('aria-busy', busy);
 }
 
 function notify(message) {
@@ -116,10 +126,11 @@ function notify(message) {
   notify.timer = setTimeout(() => { notice.hidden = true; }, 4000);
 }
 
-export function start({ initial, preview, namespace = location.pathname, storage } = {}) {
+export function start({ initial, loadTasks, preview, namespace = location.pathname, storage } = {}) {
   const app = {
     namespace,
     notify,
+    taskState: null,
     storage: storage || (type => type === 'local' ? localStorage : sessionStorage),
     data: initial ?? { name: 'My profile', density: 'normal', tasks: [] },
     screen(id) {
@@ -127,7 +138,32 @@ export function start({ initial, preview, namespace = location.pathname, storage
       this.refresh();
     },
     refresh() {
-      if (['tasks', 'completed'].includes(this.page)) drawTasks(this.data, this.page === 'completed');
+      if (['tasks', 'completed'].includes(this.page)) drawTasks(this.data, this.page === 'completed', this.taskState);
+    },
+    validTasks(tasks) {
+      return Array.isArray(tasks) && tasks.every(task =>
+        typeof task?.title === 'string' && typeof task.done === 'boolean' && typeof task.label === 'string');
+    },
+    async loadInitialTasks() {
+      const timer = setTimeout(() => {
+        if (!this.taskState) return;
+        this.taskState = 'loading';
+        this.refresh();
+      }, 180);
+      let tasks;
+      try {
+        tasks = await loadTasks();
+      } catch {
+        tasks = null;
+      }
+      clearTimeout(timer);
+      // A local task edit may already have ended the loading state.
+      if (!this.taskState) return;
+      if (this.validTasks(tasks)) {
+        this.data = { ...this.data, tasks };
+        this.taskState = null;
+      } else this.taskState = 'error';
+      this.refresh();
     },
     update(changes) {
       const data = { ...this.data, ...changes };
@@ -138,6 +174,7 @@ export function start({ initial, preview, namespace = location.pathname, storage
         this.refresh();
         return false;
       }
+      if (changes.tasks) this.taskState = null;
       this.data = data;
       this.refresh();
       return true;
@@ -145,8 +182,7 @@ export function start({ initial, preview, namespace = location.pathname, storage
   };
   try {
     const saved = JSON.parse(app.storage('local').getItem(namespace));
-    if (saved && typeof saved.name === 'string' && Array.isArray(saved.tasks) && saved.tasks.every(task =>
-      typeof task?.title === 'string' && typeof task.done === 'boolean' && typeof task.label === 'string')) {
+    if (typeof saved?.name === 'string' && app.validTasks(saved.tasks)) {
       app.data = saved;
     }
   } catch {
@@ -160,6 +196,8 @@ export function start({ initial, preview, namespace = location.pathname, storage
       app.update({ tasks });
     }
   });
+  if (loadTasks && !app.data.tasks.length) app.taskState = 'pending';
   app.nav = navigation(app, controllers, { preview });
+  if (app.taskState) app.loadInitialTasks();
   return app;
 }

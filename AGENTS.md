@@ -28,4 +28,5 @@ Follow the project's usual push or PR process. For an authorized direct publish 
 | Trace navigation and storage | [Architecture](docs/architecture.md) |
 | Work with a React Native host or WebView | [Native bridge, lifecycle and Back](docs/react-native.md) |
 | Change the explorer or its sync | [Demo decision](docs/decisions/demo.md) and demo/CONTEXT.md on demo only |
+| Load content asynchronously | [Skeletons, errors and empty states](docs/design-system.md#skeleton-loading) |
 | Adjust layout or colors | [Design system](docs/design-system.md) |
