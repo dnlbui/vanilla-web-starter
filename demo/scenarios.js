@@ -29,20 +29,13 @@ export const scenarios = {
   loading: {
     label: 'Loading',
     initial: empty,
-    prepare() {
-      const message = document.querySelector('#list').content.querySelector('.empty');
-      message.setAttribute('role', 'status');
-      message.textContent = 'Loading tasks…';
-    },
+    // Stay pending until the user chooses another state.
+    loadTasks: () => new Promise(() => {}),
   },
   error: {
     label: 'Error',
     initial: empty,
-    prepare() {
-      const message = document.querySelector('#list').content.querySelector('.empty');
-      message.setAttribute('role', 'alert');
-      message.textContent = 'Couldn’t load tasks. Try again later.';
-    },
+    loadTasks: () => Promise.reject(new Error('Offline')),
   },
   success: {
     label: 'Success',

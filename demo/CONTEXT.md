@@ -21,7 +21,9 @@ compact: {
 },
 ```
 
-Each frame receives a fresh copy of the initial data and its own in-memory storage. Use structured-cloneable data. If a state needs a template change, supply an optional synchronous `prepare()` method. It runs inside the preview after loading the application templates and before calling `start()`. The Loading and Error examples use the task list's empty message. Use simulated data and local adapters for any external operations.
+Each frame receives a fresh copy of the initial data and its own in-memory storage. Use structured-cloneable data. If a state needs a template change, supply an optional synchronous `prepare()` method. It runs inside the preview after loading the application templates and before calling `start()`.
+
+Choose **Loading** to see the [shared task skeleton](../docs/design-system.md#skeleton-loading) in either layout. Its local `loadTasks` promise stays pending. **Error** rejects the same request. Both use the app's own rendering logic. Keep all external operations simulated in the preview.
 
 ## Maintain the explorer
 

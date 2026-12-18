@@ -22,7 +22,12 @@
     const scenario = scenarios[settings.scenario ?? Object.keys(scenarios)[0]];
     const store = memory();
     scenario.prepare?.();
-    start({ initial: structuredClone(scenario.initial), preview: settings.preview, storage: () => store });
+    start({
+      initial: structuredClone(scenario.initial),
+      loadTasks: scenario.loadTasks,
+      preview: settings.preview,
+      storage: () => store,
+    });
     if (settings.component) {
       const view = document.querySelector('.layer:last-child') || document.querySelector('#app');
       const selector = '[data-component-id="' + CSS.escape(settings.component) + '"]';

@@ -118,6 +118,10 @@ test('simulated states keep both Compare choices and viewport sizes', async ({ p
   ]) {
     await page.getByLabel('Simulate state').selectOption(key);
     await expect(tasks.getByText(message)).toBeVisible();
+    for (const view of [tasks, completed]) {
+      await expect(view.locator('.task-skeleton')).toBeVisible({ visible: key === 'loading' });
+      await expect(view.locator('.tasks')).toHaveAttribute('aria-busy', String(key === 'loading'));
+    }
     await expect(completed.getByRole('heading', { name: 'Completed' })).toBeVisible();
     await expect(panes.first()).toHaveAttribute('width', '390');
     await expect(panes.last()).toHaveAttribute('width', '1440');
